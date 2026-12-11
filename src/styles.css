@@ -48,3 +48,29 @@ footer span { float: right; }
   .metric-card { padding: 14px 10px; }
   footer span { display: block; float: none; margin-top: 7px; }
 }
+.compact { min-height: 270px; }
+.tabs,.market-switch { display:flex; gap:8px; margin:16px 0; }
+.tabs button,.market-switch button { flex:1; border:1px solid #65738a88; border-radius:12px; padding:12px 8px; background:#17263b; color:#c7d1dc; cursor:pointer; font-size:12px; }
+.tabs button.selected,.market-switch button.active { border-color:#d5ad74; color:#f4d6a7; background:#26364b; }
+.notice { margin:14px 0; padding:12px 14px; border-left:2px solid #d5ad74; background:#17263b99; color:#d7c5a8; font-size:12px; }
+.content-panel,.activity-panel { margin:16px 0; padding:20px; border:1px solid #64748b55; border-radius:16px; background:#17263bba; }
+.section-heading,.offer-top,.offer-numbers,.action-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.section-heading h3,.activity-panel h3 { margin:0; font-size:18px; }
+.small-muted { color:#9eacbd; font-size:11px; line-height:1.8; }
+.offer-card { margin:12px 0; padding:16px; border:1px solid #71809655; border-radius:13px; background:#0d1a2a99; }
+.offer-card strong { font-size:13px; }
+.offer-top { align-items:flex-start; }
+.pill { white-space:nowrap; border:1px solid #b88e5b88; border-radius:99px; padding:4px 9px; color:#e8c18b; font-size:10px; }
+.route { margin:12px 0; color:#e9e3d7; font-size:13px; }
+.route span { padding:0 8px; color:#d5ad74; }
+.offer-numbers { justify-content:flex-start; flex-wrap:wrap; gap:18px; margin:14px 0; }
+.offer-numbers small { display:block; margin-bottom:4px; color:#9eacbd; font-size:10px; }
+.offer-numbers b { color:#f2d4a4; font-size:15px; }
+.primary-button { margin-top:10px; border:1px solid #c59b65; border-radius:10px; padding:10px 14px; background:#a87943; color:#fff8eb; cursor:pointer; font-size:12px; }
+.primary-button:disabled { opacity:.4; cursor:not-allowed; }
+.action-row { justify-content:flex-start; flex-wrap:wrap; }
+.warning-text { color:#e4b27b; font-size:11px; }
+.success-text { color:#9bd0a6; font-size:12px; }
+.running { border-color:#d5ad74; }
+.activity-line { color:#cbd5df; font-size:12px; }
+@media(max-width:460px) { .content-panel,.activity-panel { padding:14px; } .tabs button { font-size:11px; padding:11px 3px; } .market-switch button { font-size:10px; } }
