@@ -1,0 +1,50 @@
+:root {
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: #f4f0e6;
+  background: #0d1728;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 80% 5%, #263754 0, #111e32 35%, #0b1423 78%); }
+button { font: inherit; }
+.app-shell { width: min(100% - 36px, 760px); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom)); }
+.topbar { display: flex; align-items: center; gap: 14px; margin: 8px 0 30px; }
+.brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #b98b50; border-radius: 50%; color: #e8b66d; font-size: 23px; }
+.eyebrow { margin: 0 0 8px; color: #d2a76c; font-size: 10px; letter-spacing: .19em; font-weight: 700; }
+h1 { margin: 0; font-size: clamp(15px, 3vw, 18px); letter-spacing: .04em; }
+.welcome-panel { position: relative; overflow: hidden; min-height: 360px; padding: clamp(28px, 7vw, 54px); border: 1px solid #65738a66; border-radius: 22px; background: linear-gradient(130deg, #24344aee, #17263bee 58%, #18283aee); box-shadow: 0 24px 70px #0005; }
+.welcome-panel::after { content: ""; position: absolute; width: 210px; height: 210px; right: -42px; top: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e6d5a9, #8b9298 65%, #505e70); box-shadow: 0 0 65px #b5c6d044; opacity: .82; }
+.orbit { position: absolute; z-index: 1; right: -82px; top: 90px; width: 300px; height: 90px; border: 1px solid #e2c18a66; border-radius: 50%; transform: rotate(-24deg); }
+.orbit-two { right: -55px; top: 122px; width: 250px; height: 70px; transform: rotate(18deg); border-color: #9eb2c655; }
+.welcome-panel > :not(.orbit) { position: relative; z-index: 2; }
+.welcome-panel h2 { margin: 20px 0 14px; font-size: clamp(27px, 6vw, 42px); line-height: 1.45; letter-spacing: .04em; }
+.intro { max-width: 390px; color: #c6cfda; font-size: 14px; line-height: 1.9; }
+.status-card { display: flex; justify-content: space-between; align-items: center; max-width: 280px; margin-top: 28px; padding: 13px 16px; border: 1px solid #8795a466; border-radius: 12px; background: #0b1726a8; }
+.status-label { display: block; margin-bottom: 5px; color: #9eacbd; font-size: 10px; }
+.status-card strong { font-size: 14px; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; background: #d4a45f; box-shadow: 0 0 12px #d4a45f; }
+.dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.metric-card { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 4px 10px; padding: 18px; border: 1px solid #64748b55; border-radius: 16px; background: #17263bba; }
+.metric-icon { grid-row: span 2; color: #e1b574; font-size: 20px; }
+.metric-label { color: #aab7c6; font-size: 11px; }
+.metric-card strong { font-size: 22px; }
+.metric-card small { color: #c4a779; font-size: 11px; }
+.next-step { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; border: 1px solid #64748b55; border-radius: 16px; background: #17263b88; }
+.next-step h3 { margin: 0 0 8px; font-size: 16px; }
+.next-step p:last-child { margin: 0; color: #aeb9c7; font-size: 12px; line-height: 1.8; }
+.next-arrow { color: #d5ad74; font-size: 28px; }
+footer { padding: 26px 4px 0; color: #8290a2; font-size: 10px; letter-spacing: .08em; }
+footer span { float: right; }
+@media (max-width: 460px) {
+  .app-shell { width: min(100% - 24px, 760px); }
+  .welcome-panel { min-height: 390px; }
+  .welcome-panel::after { width: 150px; height: 150px; right: -48px; top: 24px; }
+  .orbit { right: -110px; }
+  .dashboard { gap: 8px; }
+  .metric-card { padding: 14px 10px; }
+  footer span { display: block; float: none; margin-top: 7px; }
+}
