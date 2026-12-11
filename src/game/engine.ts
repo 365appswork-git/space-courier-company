@@ -1,5 +1,5 @@
 import type { CargoMarketState, ContractOffer, GameState, LocationId, LunarOffer, Rocket } from './types'
-import { CARGO, CONTRACT_REFRESH_MS, LOCATIONS, LUNAR_REFRESH_MS, LUNAR_ROUTES, ROCKET_PRICE } from './config'
+import { CARGO, CONTRACT_REFRESH_MS, LUNAR_REFRESH_MS, LUNAR_ROUTES, ROCKET_PRICE } from './config'
 
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
@@ -73,7 +73,10 @@ export function simulate(state:GameState, now=Date.now()): GameState {
         const market = next.cargoMarkets.find(m => m.locationId === voyage.offer.destination && m.cargo === voyage.offer.cargo)
         const cargo = CARGO.find(c => c.id === voyage.offer.cargo)
         if (market && cargo) market.supplyIndex = clamp(market.supplyIndex + cargo.impact * voyage.offer.cargoCP, 0, 100)
-      } else if (rocket) next.rockets = next.rockets.filter(r => r.id !== rocket.id)
+      } else if (rocket) {
+        next.rockets = next.rockets.filter(r => r.id !== rocket.id)
+        if (next.rockets.length === 0) next.lunarOffers = Array.from({length:3},(_,i)=>makeLunarOffer(next,true,i===0))
+      }
       if (voyage.offer.isTutorial) next.hasCompletedFirstVoyage = true
     }
   }
