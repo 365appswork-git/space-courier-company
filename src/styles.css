@@ -184,3 +184,8 @@ footer span { float: right; }
  .tabs button { font-size:13px; }
  .flight-visual { height:112px; }
 }
+
+/* Direction-aware Earth-Moon route */
+.flight-route.route-reverse .route-planet.earth { left:auto; right:-8px; }
+.flight-route.route-reverse .route-planet.moon { right:auto; left:-8px; }
+.flight-ship { transition:left .8s linear, transform .3s ease; }
