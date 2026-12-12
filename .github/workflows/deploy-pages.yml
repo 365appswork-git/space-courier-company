@@ -44,12 +44,6 @@ jobs:
         with:
           path: dist
 
-      # A legacy branch-based Jekyll deployment is still being triggered
-      # for this repository. Wait for it to finish so this Vite artifact
-      # becomes the final Pages deployment for the commit.
-      - name: Wait for legacy Pages build to finish
-        run: sleep 90
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
