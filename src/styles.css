@@ -74,3 +74,61 @@ footer span { float: right; }
 .running { border-color:#d5ad74; }
 .activity-line { color:#cbd5df; font-size:12px; }
 @media(max-width:460px) { .content-panel,.activity-panel { padding:14px; } .tabs button { font-size:11px; padding:11px 3px; } .market-switch button { font-size:10px; } }
+
+
+/* Dashboard and live operation visuals */
+.dashboard-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metric-word { font-size: 15px !important; letter-spacing: .02em; }
+.operations-overview { margin: 18px 0; padding: 20px; border: 1px solid #64748b66; border-radius: 18px; background: linear-gradient(145deg, #1a2b40ed, #111f31ed); box-shadow: 0 14px 36px #0002; }
+.live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #a9d5ad; font-size: 10px; letter-spacing: .12em; }
+.live-indicator i { width: 7px; height: 7px; border-radius: 50%; background: #8bc99b; box-shadow: 0 0 10px #8bc99b; animation: live-pulse 1.8s ease-in-out infinite; }
+.empty-operations { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 18px; border: 1px dashed #71809677; border-radius: 13px; background: #0d1a2a77; }
+.empty-operations > span { color: #d5ad74; font-size: 27px; }
+.empty-operations strong { color: #e8e1d5; font-size: 13px; }
+.empty-operations p { margin: 5px 0 0; color: #9eacbd; font-size: 11px; line-height: 1.7; }
+.live-operation { margin-top: 15px; padding: 14px; border: 1px solid #b58c5d66; border-radius: 14px; background: #0c1929b8; }
+.live-operation-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.live-operation-heading strong { font-size: 12px; }
+.flight-visual { position: relative; overflow: hidden; height: 116px; margin: 13px 0 7px; border: 1px solid #53677d55; border-radius: 12px; background: radial-gradient(ellipse at 50% 45%, #293f59 0, #172b42 55%, #102033 100%); }
+.flight-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #e9dfc9; opacity: .75; }
+.flight-stars i:nth-child(1) { left: 17%; top: 23%; }
+.flight-stars i:nth-child(2) { left: 39%; top: 68%; }
+.flight-stars i:nth-child(3) { left: 63%; top: 19%; }
+.flight-stars i:nth-child(4) { left: 81%; top: 55%; }
+.flight-stars i:nth-child(5) { left: 28%; top: 83%; }
+.flight-route { position: absolute; left: 8%; right: 8%; top: 32px; height: 34px; border-top: 1px dashed #d9bd8c88; border-radius: 50%; }
+.route-planet { position: absolute; top: -10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 9px; color: #fff4df; box-shadow: 0 0 18px #9ab0c344; }
+.route-planet.earth { left: -8px; background: radial-gradient(circle at 35% 30%, #9dc5c2, #426d82 62%, #263e58); }
+.route-planet.moon { right: -8px; background: radial-gradient(circle at 35% 30%, #e6dfca, #9299a0 65%, #596475); color: #243144; }
+.flight-ship { position: absolute; z-index: 2; top: 21px; left: 10%; width: 55px; height: 55px; animation: ship-cruise 5s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px #e9b66c77); }
+.ship-flame { transform-origin: 20px 35px; animation: flame-flicker .22s ease-in-out infinite alternate; }
+.flight-progress,.lunar-progress-track { overflow: hidden; height: 4px; border-radius: 99px; background: #52647a77; }
+.flight-progress span,.lunar-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b98a53, #f0d29a); transition: width .8s linear; }
+.flight-caption { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: #aebccc; font-size: 9px; }
+.flight-caption b { color: #f0d29a; font-size: 10px; }
+.lunar-operation .route { margin-bottom: 10px; }
+.lunar-operation .small-muted { margin-bottom: 0; }
+.outcome-banner { display: flex; align-items: center; gap: 13px; margin: 14px 0; padding: 14px 17px; border-radius: 14px; animation: outcome-arrive .55s cubic-bezier(.2,.8,.2,1) both; }
+.outcome-success { border: 1px solid #8eb99b88; background: linear-gradient(100deg, #1d443d, #18352f); }
+.outcome-failure { border: 1px solid #c9826e88; background: linear-gradient(100deg, #4a2b30, #30232d); }
+.outcome-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; font-size: 22px; }
+.outcome-success .outcome-icon { color: #f1d69e; background: #b1d5a322; animation: success-glow 1.8s ease-in-out infinite; }
+.outcome-failure .outcome-icon { color: #f0a08b; background: #e49b8822; animation: failure-shake .45s ease-in-out 2; }
+.outcome-banner strong { font-size: 13px; }
+.outcome-banner p { margin: 4px 0 0; color: #c2cbd1; font-size: 11px; }
+@keyframes ship-cruise { from { transform: translateX(0) translateY(4px) rotate(-8deg); } to { transform: translateX(min(48vw, 260px)) translateY(-5px) rotate(8deg); } }
+@keyframes flame-flicker { from { opacity: .65; transform: scaleX(.8); } to { opacity: 1; transform: scaleX(1.25); } }
+@keyframes live-pulse { 50% { opacity: .4; box-shadow: 0 0 2px #8bc99b; } }
+@keyframes outcome-arrive { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes success-glow { 50% { box-shadow: 0 0 17px #e7c98a66; } }
+@keyframes failure-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media(max-width: 560px) {
+  .dashboard-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operations-overview { padding: 15px; }
+  .flight-visual { height: 108px; }
+  .flight-caption { font-size: 8px; }
+  .flight-caption b { font-size: 9px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .live-indicator i,.flight-ship,.ship-flame,.outcome-banner,.outcome-icon { animation: none !important; }
+}
