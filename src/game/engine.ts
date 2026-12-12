@@ -14,8 +14,7 @@ export const operatingCost = (rocket: Rocket, cargoCP: number) => {
 }
 const makeContract = (origin: LocationId, tutorial = false, state?: GameState): ContractOffer => {
   const destination: LocationId = origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
-  if (tutorial) return { id: id(), origin, destination, cargo: 'living_supplies', cargoCP: 3, total: 860, advance: 287, remaining: 573, fuelCost: 150, durationSeconds: 180, isTutorial: true, generatedAt: Date.now() }
-  const cargo = CARGO[Math.floor(Math.random() * CARGO.length)]
+  const cargo = tutorial ? CARGO.find(item => item.id === 'living_supplies')! : CARGO[Math.floor(Math.random() * CARGO.length)]
   const market = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)
   const tier = state ? trustTier(state.companyTrust) : 0
   // 信頼度で大口契約の上限を広げる。小口契約も常に残し、少積載機が仕事を失わないようにする。
@@ -23,14 +22,14 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const maxSingleRocketCapacity = state?.rockets.reduce((max, rocket) => Math.max(max, rocket.capacityCP), 6) ?? 6
   const upperCargo = Math.min(unlockedMax, maxSingleRocketCapacity)
   const lowerCargo = Math.min(3, upperCargo)
-  const qty = lowerCargo + Math.floor(Math.random() * (upperCargo - lowerCargo + 1))
+  const qty = tutorial ? 3 : lowerCargo + Math.floor(Math.random() * (upperCargo - lowerCargo + 1))
   const random = .9 + Math.random() * .2
   const marketMultiplier = market ? demandFactor(market) : 1
   const trustMultiplier = 1 + tier * .08
   const urgencyMultiplier = 1
   const total = Math.round(cargo.base * qty * marketMultiplier * trustMultiplier * urgencyMultiplier * random)
   const advance = Math.round(total / 3)
-  return { id: id(), origin, destination, cargo: cargo.id, cargoCP: qty, total, advance, remaining: total - advance, fuelCost: 90 + 20 * qty, durationSeconds: 180, isTutorial: false, generatedAt: Date.now() }
+  return { id: id(), origin, destination, cargo: cargo.id, cargoCP: qty, total, advance, remaining: total - advance, fuelCost: 90 + 20 * qty, durationSeconds: 180, isTutorial: tutorial, generatedAt: Date.now() }
 }
 const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false): LunarOffer => {
   const route = LUNAR_ROUTES[Math.floor(Math.random() * LUNAR_ROUTES.length)]
