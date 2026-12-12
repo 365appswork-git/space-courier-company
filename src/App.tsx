@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyRocket, createNewGame, launchContract, simulate, startLunarDelivery } from './game/engine'
+import { buyRocket, createNewGame, launchContract, operatingCost, simulate, startLunarDelivery } from './game/engine'
 import { clearGameSave, loadGame, saveGame } from './game/storage'
-import { LOCATIONS, ROCKET_MODELS } from './game/config'
+import { CARGO, LOCATIONS, ROCKET_MODELS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
 
 type Tab = 'contracts' | 'rockets' | 'lunar'
@@ -127,13 +127,38 @@ export default function App() {
     {tab === 'contracts' && <section className="content-panel">
       <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>地球・月間 契約市場</h3></div><span className="small-muted">15分ごとに更新</span></div>
       <div className="market-switch"><button className={market === 'earth_freight_port' ? 'active' : ''} onClick={() => setMarket('earth_freight_port')}>地球側貨物港発</button><button className={market === 'selene_central' ? 'active' : ''} onClick={() => setMarket('selene_central')}>セレネ中央基地発</button></div>
-      {offers.map(o => { const candidates = readyRockets.filter(r => r.locationId === o.origin && r.capacityCP >= o.cargoCP); return <article className="offer-card" key={o.id}>
-        <div className="offer-top"><strong>{o.isTutorial ? '★ おすすめ・初回導入便' : cargoNames[o.cargo] ?? o.cargo}</strong><span className="pill">{o.cargoCP} CP</span></div>
-        <p className="route">{formatLocation(o.origin)} <span>→</span> {formatLocation(o.destination)}</p>
-        <div className="offer-numbers"><div><small>契約総額</small><b>{money(o.total)} CR</b></div><div><small>前金</small><b>{money(o.advance)}</b></div><div><small>運航費</small><b>{money(o.fuelCost)}</b></div></div>
-        <p className="small-muted">成功時差引収入 {money(o.total - o.fuelCost)} CR · 片道 {o.durationSeconds}秒 · {o.isTutorial ? '失敗なし' : '通常失敗率は機体ごと'}</p>
-        {candidates.length > 0 ? <div className="action-row">{candidates.map(r => <button className="primary-button" key={r.id} onClick={() => launch(o.id, r.id)}>{r.name} で出発</button>)}</div> : <p className="warning-text">この拠点に積載可能な待機ロケットがいません。</p>}
-      </article>})}
+      {offers.map(o => {
+        const candidates = readyRockets.filter(r => r.locationId === o.origin && r.capacityCP >= o.cargoCP)
+        const cargo = CARGO.find(item => item.id === o.cargo)
+        const unitPrice = cargo?.base ?? 0
+        const baseSubtotal = unitPrice * o.cargoCP
+        return <article className="offer-card" key={o.id}>
+          <div className="offer-top"><strong>{o.isTutorial ? '★ おすすめ・初回導入便' : cargoNames[o.cargo] ?? o.cargo}</strong><span className="pill">{o.cargoCP} CP</span></div>
+          <p className="route">{formatLocation(o.origin)} <span>→</span> {formatLocation(o.destination)}</p>
+          <div className="contract-breakdown">
+            <div><span>物資単価</span><strong>{money(unitPrice)} CR / CP</strong></div>
+            <div><span>輸送数量</span><strong>{o.cargoCP} CP</strong></div>
+            <div><span>単価 × 数量</span><strong>{money(baseSubtotal)} CR</strong></div>
+            <div><span>契約報酬（需給・信用等の倍率適用後）</span><strong className="contract-total">{money(o.total)} CR</strong></div>
+            <div><span>前金（出発時）</span><strong>{money(o.advance)} CR</strong></div>
+          </div>
+          <div className="rocket-choice-heading">出発するロケットを選択</div>
+          {candidates.length > 0 ? <div className="rocket-choice-list">{candidates.map(r => {
+            const cost = operatingCost(r, o.cargoCP)
+            const profit = o.total - cost
+            return <div className="rocket-choice" key={r.id}>
+              <div className="rocket-choice-top"><strong>{r.name}</strong><span>{r.capacityCP} CP積載 · 事故率 {Math.round(r.failureProbability * 100)}%</span></div>
+              <div className="rocket-choice-values">
+                <div><span>契約報酬</span><b>{money(o.total)} CR</b></div>
+                <div><span>運航費</span><b>{money(cost)} CR</b></div>
+                <div className="net-profit"><span>成功時の差引利益</span><b>{money(profit)} CR</b></div>
+                <div><span>片道時間</span><b>{r.travelSeconds} 秒</b></div>
+              </div>
+              <button className="primary-button" disabled={game.credits + o.advance < cost} onClick={() => launch(o.id, r.id)}>{r.name} で出発</button>
+            </div>
+          })}</div> : <p className="warning-text">この拠点に積載可能な待機ロケットがいません。</p>}
+        </article>
+      })}
       <p className="small-muted">候補は各市場3件。受注すると同じ市場に1件補充されます。</p>
     </section>}
 
