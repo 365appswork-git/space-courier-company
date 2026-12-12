@@ -184,3 +184,26 @@ footer span { float: right; }
  .tabs button { font-size:13px; }
  .flight-visual { height:112px; }
 }
+
+/* Contract price breakdown and per-rocket profitability */
+.contract-breakdown { display:grid; gap:8px; margin:14px 0; padding:13px; border:1px solid #65738a66; border-radius:11px; background:#17263b88; }
+.contract-breakdown > div,.rocket-choice-values > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.contract-breakdown span,.rocket-choice-values span { color:#aebccc; font-size:12px; }
+.contract-breakdown strong { color:#e9d6b7; font-size:13px; text-align:right; }
+.contract-breakdown .contract-total { color:#f4d6a5; font-size:17px; }
+.rocket-choice-heading { margin:17px 0 8px; color:#f0d29a; font-size:14px; font-weight:700; }
+.rocket-choice-list { display:grid; gap:10px; }
+.rocket-choice { padding:13px; border:1px solid #71809666; border-radius:12px; background:#17263b99; }
+.rocket-choice-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.rocket-choice-top strong { font-size:14px; }
+.rocket-choice-top span { color:#aebccc; font-size:11px; text-align:right; }
+.rocket-choice-values { display:grid; gap:7px; margin:12px 0 4px; }
+.rocket-choice-values b { color:#e9d6b7; font-size:13px; text-align:right; }
+.rocket-choice-values .net-profit { padding-top:8px; border-top:1px solid #65738a66; }
+.rocket-choice-values .net-profit b { color:#f4d6a5; font-size:16px; }
+.rocket-choice .primary-button { width:100%; }
+@media(max-width:420px) {
+ .rocket-choice-top { align-items:flex-start; flex-direction:column; }
+ .rocket-choice-top span { text-align:left; }
+ .contract-breakdown span,.rocket-choice-values span { font-size:11px; }
+}
