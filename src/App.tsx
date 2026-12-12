@@ -15,7 +15,7 @@ function RocketFlight({ voyage }: { voyage: Voyage }) {
   const progress = Math.min(1, Math.max(0, 1 - seconds / total))
   return <div className="flight-visual" aria-label="ロケットが航行中">
     <div className="flight-stars"><i/><i/><i/><i/><i/></div>
-    <div className={`flight-route ${voyage.offer.origin === 'selene_central' ? 'route-reverse' : ''}`}><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
+    <div className="flight-route"><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
     <svg className="flight-ship" style={{ left: `calc(8% + ${(voyage.offer.origin === 'selene_central' ? 1-progress : progress) * 84}%)`, transform: `translateX(-50%) rotate(${voyage.offer.origin === 'selene_central' ? '-90deg' : '90deg'})` }} viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
       <g className="ship-flame"><path d="M20 35 L2 27 L9 35 L2 43 Z" fill="#e9a75c"/><path d="M20 35 L9 31 L13 35 L9 39 Z" fill="#fff0b8"/></g>
       <g transform="translate(15 8)">
