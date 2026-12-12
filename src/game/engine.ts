@@ -29,7 +29,7 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const urgencyMultiplier = 1
   const total = Math.round(cargo.base * qty * marketMultiplier * trustMultiplier * urgencyMultiplier * random)
   const advance = Math.round(total / 3)
-  return { id: id(), origin, destination, cargo: cargo.id, cargoCP: qty, total, advance, remaining: total - advance, fuelCost: 90 + 20 * qty, durationSeconds: 180, isTutorial: tutorial, generatedAt: Date.now() }
+  return { id: id(), origin, destination, cargo: cargo.id, cargoCP: qty, total, advance, remaining: total - advance, durationSeconds: 180, isTutorial: tutorial, generatedAt: Date.now() }
 }
 const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false): LunarOffer => {
   const route = LUNAR_ROUTES[Math.floor(Math.random() * LUNAR_ROUTES.length)]
@@ -114,7 +114,7 @@ export function launchContract(state:GameState, offerId:string, rocketId:string)
   const cost = operatingCost(rocket, offer.cargoCP)
   if (next.credits + offer.advance < cost) return state
   next.credits += offer.advance - cost
-  const voyageOffer = { ...offer, fuelCost: cost, durationSeconds: rocket.travelSeconds }
+  const voyageOffer = { ...offer, durationSeconds: rocket.travelSeconds }
   const success = offer.isTutorial || Math.random() >= rocket.failureProbability
   next.voyages.push({id:id(),rocketId,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
   rocket.status='in_flight'; next.contractOffers=next.contractOffers.filter(o=>o.id!==offerId)
