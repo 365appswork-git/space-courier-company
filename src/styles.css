@@ -132,3 +132,55 @@ footer span { float: right; }
 @media(prefers-reduced-motion: reduce) {
   .live-indicator i,.flight-ship,.ship-flame,.outcome-banner,.outcome-icon { animation: none !important; }
 }
+
+
+/* Mobile-first dashboard refinement */
+.app-shell { width: min(100% - 28px, 760px); padding-top: max(18px, env(safe-area-inset-top)); }
+.topbar { margin: 4px 0 16px; }
+.company-summary { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; padding:16px 18px; border:1px solid #65738a77; border-radius:16px; background:linear-gradient(120deg,#24364d,#17263b); }
+.company-summary .eyebrow { margin-bottom:4px; font-size:11px; }
+.funds-label { color:#c5cfda; font-size:14px; }
+.company-summary > strong { color:#f4d6a5; font-size:clamp(23px,6vw,30px); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.company-summary > strong small { font-size:14px; }
+.dashboard { margin:12px 0; gap:9px; }
+.metric-card { min-height:88px; padding:14px; }
+.metric-label { font-size:13px; line-height:1.45; }
+.metric-card strong { font-size:27px; }
+.metric-word { font-size:18px !important; }
+.operations-overview { margin:14px 0; padding:16px; }
+.section-heading h3,.activity-panel h3 { font-size:20px; }
+.live-operation-heading strong { font-size:14px; }
+.empty-operations strong { font-size:14px; }
+.empty-operations p,.small-muted { font-size:13px; }
+.offer-card { padding:17px; }
+.offer-card strong { font-size:15px; }
+.route { font-size:15px; }
+.offer-numbers small { font-size:12px; }
+.offer-numbers b { font-size:17px; }
+.primary-button { min-height:44px; padding:11px 16px; font-size:14px; }
+.tabs button,.market-switch button { min-height:46px; font-size:14px; }
+.notice { font-size:14px; line-height:1.6; }
+.pill { font-size:11px; }
+.flight-ship { top:21px; left:8%; width:55px; height:55px; transform:translateX(-50%); animation:none; transition:left .8s linear; }
+.flight-route { left:8%; right:8%; }
+.flight-progress,.lunar-progress-track,.rover-progress { height:6px; }
+.flight-caption { font-size:11px; }
+.flight-caption b { font-size:12px; }
+.rover-visual { position:relative; overflow:hidden; height:112px; margin:13px 0 8px; border:1px solid #65738a66; border-radius:12px; background:linear-gradient(#1a2c42 0 60%,#9a896e 61%,#665d51 100%); }
+.rover-sky i { position:absolute; width:3px; height:3px; border-radius:50%; background:#f2e4c6; }
+.rover-sky i:nth-child(1) { left:18%; top:20%; }.rover-sky i:nth-child(2) { left:68%; top:28%; }.rover-sky i:nth-child(3) { left:84%; top:12%; }
+.rover-horizon { position:absolute; left:-5%; right:-5%; bottom:26px; height:28px; border-top:2px solid #d5c19a88; border-radius:50%; }
+.rover-vehicle { position:absolute; z-index:2; bottom:20px; left:8%; width:58px; height:48px; transform:translateX(-50%); transition:left .8s linear; filter:drop-shadow(0 4px 4px #1118); }
+.rover-progress { position:absolute; left:8%; right:8%; bottom:9px; overflow:hidden; border-radius:99px; background:#354456; }
+.rover-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b98a53,#f0d29a); transition:width .8s linear; }
+@media(max-width:560px) {
+ .app-shell { width:calc(100% - 24px); }
+ .topbar { gap:10px; margin-bottom:12px; }
+ .brand-mark { width:40px; height:40px; }
+ .dashboard-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .metric-card { min-height:84px; padding:13px 12px; }
+ .operations-overview { padding:13px; }
+ .content-panel { padding:14px; }
+ .tabs button { font-size:13px; }
+ .flight-visual { height:112px; }
+}
