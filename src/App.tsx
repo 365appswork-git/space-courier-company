@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { buyRocket, launchContract, simulate, startLunarDelivery } from './game/engine'
 import { loadGame, saveGame } from './game/storage'
-import { LOCATIONS, ROCKET_PRICE } from './game/config'
+import { LOCATIONS, ROCKET_MODELS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
 
 type Tab = 'contracts' | 'rockets' | 'lunar'
@@ -15,8 +15,8 @@ function RocketFlight({ voyage }: { voyage: Voyage }) {
   const progress = Math.min(1, Math.max(0, 1 - seconds / total))
   return <div className="flight-visual" aria-label="ロケットが航行中">
     <div className="flight-stars"><i/><i/><i/><i/><i/></div>
-    <div className="flight-route"><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
-    <svg className="flight-ship" style={{ left: `calc(8% + ${progress * 84}%)` }} viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
+    <div className={`flight-route ${voyage.offer.origin === 'selene_central' ? 'route-reverse' : ''}`}><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
+    <svg className="flight-ship" style={{ left: `calc(8% + ${(voyage.offer.origin === 'selene_central' ? 1-progress : progress) * 84}%)`, transform: `translateX(-50%) rotate(${voyage.offer.origin === 'selene_central' ? '-90deg' : '90deg'})` }} viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
       <g className="ship-flame"><path d="M20 35 L2 27 L9 35 L2 43 Z" fill="#e9a75c"/><path d="M20 35 L9 31 L13 35 L9 39 Z" fill="#fff0b8"/></g>
       <g transform="translate(15 8)">
         <path d="M34 4 C48 15 51 38 34 54 C17 38 20 15 34 4Z" fill="#d8e0e5" stroke="#fff0d1" strokeWidth="2"/>
@@ -73,7 +73,7 @@ export default function App() {
   const act = (next: GameState, message: string) => { setGame(simulate(next)); setNotice(message) }
   const launch = (offerId: string, rocketId: string) => act(launchContract(game, offerId, rocketId), '契約を受注し、ロケットが出発しました。')
   const lunar = (offerId: string) => act(startLunarDelivery(game, offerId), '月面共同ローバー網が配送を開始しました。')
-  const purchase = (location: LocationId) => act(buyRocket(game, location), '標準コメット級を購入しました。')
+  const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => act(buyRocket(game, location, modelId), '新しいロケットを購入しました。')
   const formatLocation = (id: LocationId) => LOCATIONS[id]
 
   return <main className="app-shell">
@@ -85,6 +85,7 @@ export default function App() {
     </section>
 
     <section className="dashboard dashboard-four" aria-label="会社の概要">
+      <article className="metric-card"><span className="metric-icon">✦</span><span className="metric-label">会社の信用</span><strong>{game.companyTrust}<small> pt</small></strong></article>
       <article className="metric-card"><span className="metric-icon">◈</span><span className="metric-label">保有ロケット</span><strong>{game.rockets.length}<small> 機</small></strong></article>
       <article className="metric-card"><span className="metric-icon">🚀</span><span className="metric-label">ロケット航行中</span><strong>{inFlightRockets.length}<small> 機</small></strong></article>
       <article className="metric-card"><span className="metric-icon">⌂</span><span className="metric-label">待機中</span><strong>{readyRockets.length}<small> 機</small></strong></article>
@@ -130,8 +131,8 @@ export default function App() {
 
     {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理</h3></div></div>
       {game.rockets.map(r => <article className="offer-card" key={r.id}><div className="offer-top"><strong>🚀 {r.name}</strong><span className="pill">{r.status === 'idle' ? '待機中' : '運航中'}</span></div><p className="route">{formatLocation(r.locationId)}</p><p className="small-muted">積載上限 {r.capacityCP} CP · 通常失敗率 {Math.round(r.failureProbability * 100)}% · 片道 {r.travelSeconds}秒</p></article>)}
-      <h4>標準コメット級を購入</h4><p className="small-muted">価格 {money(ROCKET_PRICE)} CR · 積載8 CP · 通常失敗率8% · 片道180秒</p>
-      <div className="action-row"><button className="primary-button" disabled={game.credits < ROCKET_PRICE} onClick={() => purchase('earth_freight_port')}>地球側に配置</button><button className="primary-button" disabled={game.credits < ROCKET_PRICE} onClick={() => purchase('selene_central')}>月側に配置</button></div>
+      <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると、上位機体が解放されます。</p>
+      {ROCKET_MODELS.map(model => <article className="offer-card" key={model.id}><div className="offer-top"><strong>{model.name}</strong><span className="pill">{model.trustRequired===0?'購入可能':`信用 ${model.trustRequired} pt必要`}</span></div><p className="small-muted">{model.description}</p><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
     </section>}
 
     {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">SHARED ROVER NETWORK</p><h3>月面基地の小口配送</h3></div><span className="pill">ロケット不要</span></div>
