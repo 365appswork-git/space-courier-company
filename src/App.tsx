@@ -90,7 +90,7 @@ export default function App() {
       </article>}
     </section>
 
-    {latestOutcome && <VoyageOutcome voyage={latestOutcome}/>}
+    {latestOutcome && <VoyageOutcome key={latestOutcome.id} voyage={latestOutcome}/>}
 
     <nav className="tabs" aria-label="ゲームメニュー">
       <button className={tab === 'contracts' ? 'selected' : ''} onClick={() => setTab('contracts')}>契約市場</button>
