@@ -13,10 +13,22 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const cargo = CARGO[Math.floor(Math.random() * CARGO.length)]
   const market = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)
   const tier = state ? trustTier(state.companyTrust) : 0
-  const maxCargo = 5 + tier * 3
-  const qty = 2 + Math.floor(Math.random() * (maxCargo - 1))
+  const sizeBand = tier === 0
+    ? { min: 3, max: 6 }
+    : tier === 1
+      ? { min: 7, max: 10 }
+      : tier <= 3
+        ? { min: 11, max: 14 }
+        : { min: 15, max: 18 }
+  const maxSingleRocketCapacity = state?.rockets.reduce((max, rocket) => Math.max(max, rocket.capacityCP), 6) ?? 6
+  const upperCargo = Math.min(sizeBand.max, maxSingleRocketCapacity)
+  const lowerCargo = Math.min(sizeBand.min, upperCargo)
+  const qty = lowerCargo + Math.floor(Math.random() * (upperCargo - lowerCargo + 1))
   const random = .9 + Math.random() * .2
-  const total = Math.round((500 + cargo.base * qty) * (market ? demandFactor(market) : 1) * random * (1 + tier * .08))
+  const marketMultiplier = market ? demandFactor(market) : 1
+  const trustMultiplier = 1 + tier * .08
+  const urgencyMultiplier = 1
+  const total = Math.round(cargo.base * qty * marketMultiplier * trustMultiplier * urgencyMultiplier * random)
   const advance = Math.round(total / 3)
   return { id: id(), origin, destination, cargo: cargo.id, cargoCP: qty, total, advance, remaining: total - advance, fuelCost: 90 + 20 * qty, durationSeconds: 180, isTutorial: false, generatedAt: Date.now() }
 }
