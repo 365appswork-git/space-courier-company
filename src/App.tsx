@@ -12,21 +12,39 @@ const cargoNames: Record<string, string> = { living_supplies: '生活物資', wa
 function RocketFlight({ voyage }: { voyage: Voyage }) {
   const seconds = remaining(voyage.arrivesAt)
   const total = Math.max(1, voyage.offer.durationSeconds)
-  const progress = Math.min(100, Math.max(0, 100 - seconds / total * 100))
+  const progress = Math.min(1, Math.max(0, 1 - seconds / total))
   return <div className="flight-visual" aria-label="ロケットが航行中">
     <div className="flight-stars"><i/><i/><i/><i/><i/></div>
     <div className="flight-route"><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
-    <svg className="flight-ship" viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
+    <svg className="flight-ship" style={{ left: `calc(8% + ${progress * 84}%)` }} viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
       <g className="ship-flame"><path d="M20 35 L2 27 L9 35 L2 43 Z" fill="#e9a75c"/><path d="M20 35 L9 31 L13 35 L9 39 Z" fill="#fff0b8"/></g>
-      <g transform="translate(15 8) rotate(0 35 27)">
+      <g transform="translate(15 8)">
         <path d="M34 4 C48 15 51 38 34 54 C17 38 20 15 34 4Z" fill="#d8e0e5" stroke="#fff0d1" strokeWidth="2"/>
         <path d="M34 4 C42 14 43 22 34 27 C25 22 26 14 34 4Z" fill="#e8b56f"/>
         <circle cx="34" cy="31" r="7" fill="#52677c" stroke="#f3d7a4" strokeWidth="2"/>
         <path d="M22 39 L8 51 L26 49 M46 39 L60 51 L42 49" fill="#8797a4" stroke="#d8e0e5" strokeWidth="2"/>
       </g>
     </svg>
-    <div className="flight-progress"><span style={{ width: progress + '%' }}/></div>
+    <div className="flight-progress"><span style={{ width: progress * 100 + '%' }}/></div>
     <div className="flight-caption"><span>{LOCATIONS[voyage.offer.origin]}</span><b>到着まで {seconds} 秒</b><span>{LOCATIONS[voyage.offer.destination]}</span></div>
+  </div>
+}
+
+function RoverFlight({ delivery }: { delivery: NonNullable<GameState['lunarDelivery']> }) {
+  const seconds = remaining(delivery.arrivesAt)
+  const progress = Math.min(1, Math.max(0, 1 - seconds / Math.max(1, delivery.offer.durationSeconds)))
+  return <div className="rover-visual" aria-label="月面ローバーが配送中">
+    <div className="rover-sky"><i/><i/><i/></div><div className="rover-horizon"/>
+    <svg className="rover-vehicle" style={{ left: `calc(8% + ${progress * 84}%)` }} viewBox="0 0 100 62" role="img" aria-label="貨物ローバー">
+      <path d="M15 24 L75 24 L88 39 L10 39 Z" fill="#d7c49e" stroke="#f1dfbd" strokeWidth="2"/>
+      <rect x="27" y="8" width="35" height="18" rx="4" fill="#8296a2" stroke="#e4d3b3" strokeWidth="2"/>
+      <path d="M34 8 L40 2 L55 2 L61 8" fill="#c4a16e"/>
+      <circle cx="25" cy="44" r="9" fill="#293b4b" stroke="#c5b28e" strokeWidth="3"/><circle cx="72" cy="44" r="9" fill="#293b4b" stroke="#c5b28e" strokeWidth="3"/>
+      <circle cx="25" cy="44" r="3" fill="#d9c69f"/><circle cx="72" cy="44" r="3" fill="#d9c69f"/>
+      <path d="M12 18 L4 13 M77 20 L86 15" stroke="#e8c88e" strokeWidth="2"/>
+    </svg>
+    <div className="rover-progress"><span style={{width:progress*100+'%'}}/></div>
+    <div className="flight-caption"><span>{delivery.offer.origin}</span><b>到着まで {seconds} 秒</b><span>{delivery.offer.destination}</span></div>
   </div>
 }
 
@@ -61,11 +79,9 @@ export default function App() {
   return <main className="app-shell">
     <header className="topbar"><div className="brand-mark">✦</div><div><p className="eyebrow">SPACE COURIER COMPANY</p><h1>宇宙運送会社、はじめました</h1></div></header>
 
-    <section className="welcome-panel compact">
-      <div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-      <p className="eyebrow">COMPANY OVERVIEW · EARTH / MOON</p><h2>宇宙の物流を、<br/>一歩ずつ。</h2>
-      <p className="intro">今日の会社の様子を確認しましょう。</p>
-      <div className="status-card"><div><span className="status-label">現在の会社資金</span><strong>{money(game.credits)} CR</strong></div><span className="status-dot"/></div>
+    <section className="company-summary" aria-label="会社資金">
+      <div><p className="eyebrow">COMPANY FUNDS</p><span className="funds-label">現在の会社資金</span></div>
+      <strong>{money(game.credits)} <small>CR</small></strong>
     </section>
 
     <section className="dashboard dashboard-four" aria-label="会社の概要">
@@ -85,7 +101,7 @@ export default function App() {
       {activeLunar && <article className="live-operation lunar-operation">
         <div className="live-operation-heading"><strong>◉ 月面共同ローバー配送</strong><span className="pill">小口配送</span></div>
         <p className="route">{activeLunar.offer.origin} <span>→</span> {activeLunar.offer.destination}</p>
-        <div className="lunar-progress-track"><span style={{ width: Math.min(100, Math.max(0, 100 - remaining(activeLunar.arrivesAt) / Math.max(1, activeLunar.offer.durationSeconds) * 100)) + '%' }}/></div>
+        <RoverFlight delivery={activeLunar}/>
         <p className="small-muted">報酬 {money(activeLunar.offer.reward)} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p>
       </article>}
     </section>
