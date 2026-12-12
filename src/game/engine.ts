@@ -7,6 +7,11 @@ const demandFactor = (m: CargoMarketState) => clamp(({ high: 1.2, normal: 1, low
 const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map(c => ({ locationId, cargo: c.id, demand: locationId === 'selene_central' ? c.demand : 'normal' as const, supplyIndex: 50, updatedAt: Date.now() })))
 const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
 const trustTier = (trust: number) => Math.min(4, Math.floor(trust / 3))
+export const operatingCost = (rocket: Rocket, cargoCP: number) => {
+  const model = ROCKET_MODELS.find(item => item.id === rocket.model)
+  const base = rocket.model === 'old_comet' ? 90 : model?.operatingCostBase ?? 110
+  return base + 20 * cargoCP
+}
 const makeContract = (origin: LocationId, tutorial = false, state?: GameState): ContractOffer => {
   const destination: LocationId = origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
   if (tutorial) return { id: id(), origin, destination, cargo: 'living_supplies', cargoCP: 3, total: 860, advance: 287, remaining: 573, fuelCost: 150, durationSeconds: 180, isTutorial: true, generatedAt: Date.now() }
@@ -106,10 +111,13 @@ export function simulate(state:GameState, now=Date.now()): GameState {
 }
 export function launchContract(state:GameState, offerId:string, rocketId:string):GameState {
   const next=structuredClone(state); const offer=next.contractOffers.find(o=>o.id===offerId); const rocket=next.rockets.find(r=>r.id===rocketId)
-  if (!offer || !rocket || rocket.status!=='idle' || rocket.locationId!==offer.origin || rocket.capacityCP<offer.cargoCP || next.credits+offer.advance<offer.fuelCost) return state
-  next.credits += offer.advance - offer.fuelCost
+  if (!offer || !rocket || rocket.status!=='idle' || rocket.locationId!==offer.origin || rocket.capacityCP<offer.cargoCP) return state
+  const cost = operatingCost(rocket, offer.cargoCP)
+  if (next.credits + offer.advance < cost) return state
+  next.credits += offer.advance - cost
+  const voyageOffer = { ...offer, fuelCost: cost, durationSeconds: rocket.travelSeconds }
   const success = offer.isTutorial || Math.random() >= rocket.failureProbability
-  next.voyages.push({id:id(),rocketId,offer,arrivesAt:Date.now()+offer.durationSeconds*1000,success,resolved:false})
+  next.voyages.push({id:id(),rocketId,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
   rocket.status='in_flight'; next.contractOffers=next.contractOffers.filter(o=>o.id!==offerId)
   next.contractOffers.push(makeContract(offer.origin,false,next))
   return next
