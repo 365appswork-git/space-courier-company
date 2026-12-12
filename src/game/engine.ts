@@ -13,16 +13,11 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const cargo = CARGO[Math.floor(Math.random() * CARGO.length)]
   const market = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)
   const tier = state ? trustTier(state.companyTrust) : 0
-  const sizeBand = tier === 0
-    ? { min: 3, max: 6 }
-    : tier === 1
-      ? { min: 7, max: 10 }
-      : tier <= 3
-        ? { min: 11, max: 14 }
-        : { min: 15, max: 18 }
+  // 信頼度で大口契約の上限を広げる。小口契約も常に残し、少積載機が仕事を失わないようにする。
+  const unlockedMax = tier === 0 ? 6 : tier === 1 ? 10 : tier <= 3 ? 14 : 18
   const maxSingleRocketCapacity = state?.rockets.reduce((max, rocket) => Math.max(max, rocket.capacityCP), 6) ?? 6
-  const upperCargo = Math.min(sizeBand.max, maxSingleRocketCapacity)
-  const lowerCargo = Math.min(sizeBand.min, upperCargo)
+  const upperCargo = Math.min(unlockedMax, maxSingleRocketCapacity)
+  const lowerCargo = Math.min(3, upperCargo)
   const qty = lowerCargo + Math.floor(Math.random() * (upperCargo - lowerCargo + 1))
   const random = .9 + Math.random() * .2
   const marketMultiplier = market ? demandFactor(market) : 1
