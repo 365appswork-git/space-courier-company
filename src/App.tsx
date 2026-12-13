@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, setLunarAutoDispatch, simulate, startLunarDelivery } from './game/engine'
+import { buyRocket, companyPriceMultiplier, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, setLunarAutoDispatch, simulate, startLunarDelivery } from './game/engine'
 import { clearGameSave, loadGame, saveGame } from './game/storage'
 import { CARGO, LOCATIONS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
@@ -139,7 +139,7 @@ export default function App() {
       <div className="market-switch"><button className={market === 'earth_freight_port' ? 'active' : ''} onClick={() => changeMarket('earth_freight_port')}>地球側から出発</button><button className={market === 'selene_central' ? 'active' : ''} onClick={() => changeMarket('selene_central')}>月側から出発</button></div>
       <div className="wizard-progress"><div className={contractStep === 'cargo' ? 'current' : 'done'}><b>1</b><span>物資を選ぶ</span></div><i/><div className={contractStep === 'rocket' ? 'current' : ''}><b>2</b><span>ロケットを選ぶ</span></div></div>
       {contractStep === 'cargo' && <>
-        <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>需要が高い物資ほど単価が高くなります。需要バーと単価を比べて選びましょう。</p></div>
+        <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>需要が高い物資ほど単価が高くなります。会社の信用度に応じて基本単価も上昇します（現在 +{Math.round((companyPriceMultiplier(game.companyTrust)-1)*100)}%）。需要バーと単価を比べて選びましょう。</p></div>
         <div className="cargo-choice-list">{offers.map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket')}}>
           <div className="cargo-choice-head"><strong>{cargo?.name ?? o.cargo}</strong><span>選択する →</span></div>
           <div className="demand-heading"><span>届け先の需要</span><strong>{Math.round(o.demand)} / 100</strong></div>
@@ -178,7 +178,7 @@ export default function App() {
     </section>}
 
     {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">SHARED ROVER NETWORK</p><h3>月面基地の小口配送</h3></div><span className="pill">ロケット不要</span></div>
-      <p className="small-muted">共同運営の無人電動貨物ローバー網を利用します。ロケット運航とは別枠で、同時に1件進行できます。</p>
+      <p className="small-muted">共同運営の無人電動貨物ローバー網を利用します。ロケット運航とは別枠で、同時に1件進行できます。信用度に応じて小口配送の基本報酬も上昇し、未受注の依頼価格と自動運送で次に選ばれる依頼の報酬にも反映されます（現在 +{Math.round((companyPriceMultiplier(game.companyTrust)-1)*100)}%）。</p>
       <div className="auto-dispatch-control"><div><strong>小口配送の自動運送</strong><p className="small-muted">配送完了後、報酬が最も高い依頼を自動で開始します。</p></div><button className={game.lunarAutoDispatch ? "primary-button auto-enabled" : "primary-button"} aria-pressed={game.lunarAutoDispatch} onClick={() => act(setLunarAutoDispatch(game,!game.lunarAutoDispatch),game.lunarAutoDispatch ? "小口配送の自動運送をOFFにしました。" : "小口配送の自動運送をONにしました。")}>{game.lunarAutoDispatch ? "自動運送 ON" : "自動運送 OFF"}</button></div>
       {activeLunar && <article className="offer-card running"><strong>配送中：{activeLunar.offer.origin} → {activeLunar.offer.destination}</strong><p className="small-muted">報酬 {activeLunar.offer.reward} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p></article>}
       {game.lunarDelivery?.resolved && <p className="success-text">月面配送が完了し、報酬を受け取りました。</p>}
