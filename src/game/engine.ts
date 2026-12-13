@@ -57,7 +57,7 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const baseUnitPrice = cargoBasePrice(priceTrust) * (cargo.base / 130)
   return { id:id(), origin, destination, cargo:cargo.id, baseUnitPrice, priceTrust, unitPrice:cargoUnitPrice(baseUnitPrice,demand), demand, cargoCP:0, total:0, advance:0, remaining:0, durationSeconds:180, isTutorial:tutorial, generatedAt:Date.now() }
 }
-const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false): LunarOffer => {
+const makeLunarOffer = (state: GameState, recovery: boolean, _guaranteed = false): LunarOffer => {
   const route = LUNAR_ROUTES[Math.floor(Math.random() * LUNAR_ROUTES.length)]
   const cargo = CARGO[Math.floor(Math.random() * CARGO.length)]
   const packages = recovery ? 1 : 1 + Math.floor(Math.random() * 2)
