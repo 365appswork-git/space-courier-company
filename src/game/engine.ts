@@ -82,11 +82,7 @@ function refreshOffers(state: GameState, now: number) {
     })
   }
   // 信用度が上がった場合、未受注の小口配送も新しい基本報酬で再評価する。
-  const priceMultiplier = companyPriceMultiplier(state.companyTrust)
-  state.lunarOffers = state.lunarOffers.map(offer => {
-    const baseReward = typeof offer.baseReward === 'number' ? offer.baseReward : offer.reward / priceMultiplier
-    return { ...offer, baseReward, reward: Math.round(baseReward * priceMultiplier) }
-  })
+  updateLunarOfferPrices(state)
   while (now >= state.nextLunarRefreshAt) {
     if (state.lunarOffers.length) state.lunarOffers.splice(oldestIndex(state.lunarOffers),1)
     state.lunarOffers.push(makeLunarOffer(state, state.rockets.length === 0, state.rockets.length === 0))
@@ -102,6 +98,13 @@ function applyCargoArrival(state: GameState, locationId: LocationId, cargoId: st
     if (market.cargo === cargoId) market.demand = clamp(market.demand - cargo.impact * amount, 0, 100)
     else market.demand = clamp(market.demand + recovery, 0, 100)
   }
+}
+function updateLunarOfferPrices(state: GameState) {
+  const multiplier = companyPriceMultiplier(state.companyTrust)
+  state.lunarOffers = state.lunarOffers.map(offer => {
+    const baseReward = typeof offer.baseReward === 'number' ? offer.baseReward : offer.reward / multiplier
+    return { ...offer, baseReward, reward: Math.round(baseReward * multiplier) }
+  })
 }
 function updateMarkets(state:GameState, now:number) {
   for (const market of state.cargoMarkets) {
@@ -140,6 +143,7 @@ export function simulate(state:GameState, now=Date.now()): GameState {
     completed.resolved = true
     next.credits += completed.offer.reward
     next.companyTrust += 1
+    updateLunarOfferPrices(next)
     const lunarCargo = CARGO.find(c => c.name === completed.offer.cargo)
     if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2 * completed.offer.packages)
     ensureRocketGenerations(next)
