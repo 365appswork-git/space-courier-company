@@ -85,6 +85,9 @@ export default function App() {
     clearGameSave()
     setGame(createNewGame())
     setMarket('earth_freight_port')
+    setContractStep('cargo')
+    setSelectedOfferId(null)
+    setSelectedRocketId(null)
     setTab('contracts')
     setNotice('デバッグ操作：セーブデータを初期化しました。')
   }
@@ -158,7 +161,7 @@ export default function App() {
           <button className="back-link" onClick={()=>{setContractStep('cargo');setSelectedRocketId(null)}}>← 物資選択に戻る</button>
           <div className="selected-cargo-summary"><span>選択中の物資</span><strong>{cargo?.name ?? offer.cargo}</strong><div>届け先需要 {Math.round(offer.demand)}/100 · 単価 {money(offer.unitPrice)} CR / CP</div></div>
           <div className="wizard-intro"><strong>使用するロケットを選択してください</strong><p>積載量がそのまま輸送量になります。契約金額と運航費を確認して選びましょう。</p></div>
-          {candidates.length ? <div className="rocket-choice-list">{candidates.map(r=>{const amount=offer.unitPrice*r.capacityCP,fee=operatingCost(r,r.capacityCP);return <button className={selectedRocketId===r.id?'rocket-select-card chosen':'rocket-select-card'} key={r.id} onClick={()=>setSelectedRocketId(r.id)}>
+          {candidates.length ? <div className="rocket-choice-list">{candidates.map(r=>{const amount=offer.unitPrice*r.capacityCP,fee=operatingCost(r,r.capacityCP);return <button className={selectedRocketId===r.id?'rocket-select-card chosen':'rocket-select-card'} key={r.id} aria-pressed={selectedRocketId===r.id} onClick={()=>setSelectedRocketId(r.id)}>
             <div className="rocket-choice-top"><strong>{r.name}</strong><span>{r.capacityCP} CP積載</span></div>
             <div className="rocket-choice-values"><div><span>契約総額</span><b>{money(amount)} CR</b></div><div><span>運航費</span><b>{money(fee)} CR</b></div><div><span>事故率</span><b>{Math.round(r.failureProbability*100)}%</b></div><div><span>片道時間</span><b>{r.travelSeconds}秒</b></div></div>
             <span className="rocket-card-select">{selectedRocketId===r.id?'✓ 選択中':'このロケットを選ぶ'}</span>
