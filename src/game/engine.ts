@@ -84,6 +84,16 @@ function refreshOffers(state: GameState, now: number) {
     state.nextLunarRefreshAt += LUNAR_REFRESH_MS
   }
 }
+function applyCargoArrival(state: GameState, locationId: LocationId, cargoId: string, amount: number) {
+  const cargo = CARGO.find(item => item.id === cargoId)
+  if (!cargo) return
+  const recovery = clamp(Math.ceil(amount * 0.1), 1, 5)
+  for (const market of state.cargoMarkets) {
+    if (market.locationId !== locationId) continue
+    if (market.cargo === cargoId) market.demand = clamp(market.demand - cargo.impact * amount, 0, 100)
+    else market.demand = clamp(market.demand + recovery, 0, 100)
+  }
+}
 function updateMarkets(state:GameState, now:number) {
   for (const market of state.cargoMarkets) {
     if (typeof market.demand !== 'number' || !Number.isFinite(market.demand)) market.demand = typeof (market as any).supplyIndex === 'number' ? clamp(100 - (market as any).supplyIndex, 0, 100) : 50
@@ -107,9 +117,7 @@ export function simulate(state:GameState, now=Date.now()): GameState {
         rocket.status = 'idle'
         next.credits += voyage.offer.remaining
         next.companyTrust += 1
-        const market = next.cargoMarkets.find(m => m.locationId === voyage.offer.destination && m.cargo === voyage.offer.cargo)
-        const cargo = CARGO.find(c => c.id === voyage.offer.cargo)
-        if (market && cargo) market.demand = clamp(market.demand - cargo.impact * voyage.offer.cargoCP, 0, 100)
+        applyCargoArrival(next, voyage.offer.destination, voyage.offer.cargo, voyage.offer.cargoCP)
       } else if (rocket) {
         next.rockets = next.rockets.filter(r => r.id !== rocket.id)
         if (next.rockets.length === 0) next.lunarOffers = Array.from({length:3},(_,i)=>makeLunarOffer(next,true,i===0))
@@ -123,8 +131,8 @@ export function simulate(state:GameState, now=Date.now()): GameState {
     completed.resolved = true
     next.credits += completed.offer.reward
     next.companyTrust += 1
-    const market = next.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === CARGO.find(c => c.name === completed.offer.cargo)?.id)
-    if (market) market.demand = clamp(market.demand - 2 * completed.offer.packages,0,100)
+    const lunarCargo = CARGO.find(c => c.name === completed.offer.cargo)
+    if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2 * completed.offer.packages)
     ensureRocketGenerations(next)
     if (!next.lunarAutoDispatch) break
     const best = [...next.lunarOffers].sort((a,b)=>(b.reward-a.reward)||(a.durationSeconds-b.durationSeconds))[0]
@@ -182,5 +190,15 @@ export function buyRocket(state:GameState, location:LocationId, modelId:string):
   next.credits-=model.price
   const number=next.rockets.length+1
   next.rockets.push({id:id(),name:`${model.name} ${String(number).padStart(2,'0')}`,model:model.id,modelGeneration:model.generation,purchasePrice:model.price,operatingCostBase:model.operatingCostBase,locationId:location,capacityCP:model.capacityCP,failureProbability:model.failureProbability,travelSeconds:model.travelSeconds,status:'idle'})
+  return next
+}
+
+export const rocketSalePrice = (rocket: Rocket) => rocket.capacityCP * 100
+export function sellRocket(state: GameState, rocketId: string): GameState {
+  const next = structuredClone(state)
+  const rocket = next.rockets.find(r => r.id === rocketId)
+  if (!rocket || rocket.status !== 'idle') return state
+  next.credits += rocketSalePrice(rocket)
+  next.rockets = next.rockets.filter(r => r.id !== rocketId)
   return next
 }
