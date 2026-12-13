@@ -207,3 +207,12 @@ footer span { float: right; }
  .rocket-choice-top span { text-align:left; }
  .contract-breakdown span,.rocket-choice-values span { font-size:11px; }
 }
+
+
+.auto-dispatch-control { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0 18px; padding:13px 14px; border:1px solid #65738a66; border-radius:12px; background:#0d1a2a99; }
+.auto-dispatch-control > div { min-width:0; }
+.auto-dispatch-control strong { color:#f0d29a; font-size:13px; }
+.auto-dispatch-control .small-muted { margin:5px 0 0; }
+.auto-dispatch-control .primary-button { flex:0 0 auto; margin:0; }
+.auto-dispatch-control .auto-enabled { border-color:#9bbf9d; background:#42694e; }
+@media(max-width:420px) { .auto-dispatch-control { align-items:flex-start; flex-direction:column; } .auto-dispatch-control .primary-button { width:100%; } }
