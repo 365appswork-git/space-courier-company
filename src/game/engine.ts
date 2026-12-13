@@ -3,6 +3,7 @@ import { CARGO, CONTRACT_REFRESH_MS, INITIAL_ROCKET_MARKET, LUNAR_REFRESH_MS, LU
 
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
+export const companyPriceMultiplier = (trust: number) => 1 + Math.max(0, trust) * 0.01
 export const cargoUnitPrice = (base: number, demand: number) => Math.round(base * (0.25 + 1.5 * clamp(demand, 0, 100) / 100))
 const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map(c => ({ locationId, cargo: c.id, demand: locationId === 'selene_central' ? (c.demand === 'high' ? 75 : c.demand === 'low' ? 25 : 50) : 50, updatedAt: Date.now() })))
 const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', modelGeneration: 0, purchasePrice: 0, operatingCostBase: 90, locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
@@ -42,7 +43,7 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const destination: LocationId = origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
   const cargo = tutorial ? CARGO.find(item => item.id === 'living_supplies')! : CARGO[Math.floor(Math.random() * CARGO.length)]
   const demand = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)?.demand ?? 50
-  return { id:id(), origin, destination, cargo:cargo.id, unitPrice:cargoUnitPrice(cargo.base,demand), demand, cargoCP:0, total:0, advance:0, remaining:0, durationSeconds:180, isTutorial:tutorial, generatedAt:Date.now() }
+  return { id:id(), origin, destination, cargo:cargo.id, unitPrice:cargoUnitPrice(cargo.base * companyPriceMultiplier(state?.companyTrust ?? 0),demand), demand, cargoCP:0, total:0, advance:0, remaining:0, durationSeconds:180, isTutorial:tutorial, generatedAt:Date.now() }
 }
 const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false): LunarOffer => {
   const route = LUNAR_ROUTES[Math.floor(Math.random() * LUNAR_ROUTES.length)]
@@ -51,11 +52,13 @@ const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false)
   const market = state.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === cargo.id)
   const factor = market ? cargoUnitPrice(cargo.base, market.demand) / cargo.base : 1
   const random = .9 + Math.random() * .2
-  const trustTierNow = Math.min(3,trustTier(state.companyTrust))
   const financialTier = Math.min(3, Math.floor(Math.max(0, state.credits - 300) / 2500))
-  const scale = 1 + trustTierNow * .18 + financialTier * .12
-  const reward = guaranteed ? Math.max(70, Math.round(70 * factor * random)) : Math.round((40 + packages * 20) * factor * random * (route.seconds === 30 ? 1 : route.seconds === 45 ? 1.05 : 1.1) * scale)
-  return { id: id(), origin: route.origin, destination: route.destination, cargo: cargo.name, packages, reward: recovery ? Math.max(70, reward) : reward, durationSeconds: recovery ? 30 : route.seconds, generatedAt: Date.now() }
+  const financialScale = 1 + financialTier * .12
+  const routeScale = route.seconds === 30 ? 1 : route.seconds === 45 ? 1.05 : 1.1
+  const rawBaseReward = guaranteed ? 70 * factor * random : (40 + packages * 20) * factor * random * routeScale * financialScale
+  const baseReward = recovery ? Math.max(70, Math.round(rawBaseReward)) : Math.round(rawBaseReward)
+  const reward = Math.round(baseReward * companyPriceMultiplier(state.companyTrust))
+  return { id: id(), origin: route.origin, destination: route.destination, cargo: cargo.name, packages, baseReward, reward, durationSeconds: recovery ? 30 : route.seconds, generatedAt: Date.now() }
 }
 export function createNewGame(): GameState {
   const now = Date.now()
@@ -75,9 +78,15 @@ function refreshOffers(state: GameState, now: number) {
       const cargo = CARGO.find(c => c.id === offer.cargo)
       const destination: LocationId = offer.origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
       const demand = state.cargoMarkets.find(m => m.locationId === destination && m.cargo === offer.cargo)?.demand ?? 50
-      return cargo ? { ...offer, destination, demand, unitPrice: cargoUnitPrice(cargo.base, demand) } : offer
+      return cargo ? { ...offer, destination, demand, unitPrice: cargoUnitPrice(cargo.base * companyPriceMultiplier(state.companyTrust), demand) } : offer
     })
   }
+  // 信用度が上がった場合、未受注の小口配送も新しい基本報酬で再評価する。
+  const priceMultiplier = companyPriceMultiplier(state.companyTrust)
+  state.lunarOffers = state.lunarOffers.map(offer => {
+    const baseReward = typeof offer.baseReward === 'number' ? offer.baseReward : offer.reward / priceMultiplier
+    return { ...offer, baseReward, reward: Math.round(baseReward * priceMultiplier) }
+  })
   while (now >= state.nextLunarRefreshAt) {
     if (state.lunarOffers.length) state.lunarOffers.splice(oldestIndex(state.lunarOffers),1)
     state.lunarOffers.push(makeLunarOffer(state, state.rockets.length === 0, state.rockets.length === 0))
