@@ -145,7 +145,7 @@ export default function App() {
           <div className="demand-heading"><span>届け先の需要</span><strong>{Math.round(o.demand)} / 100</strong></div>
           <div className="demand-track" role="progressbar" aria-label="届け先の需要" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(o.demand)}><span style={{width:o.demand+'%'}}/></div>
           <div className="cargo-choice-foot"><span>物資単価</span><b>{money(o.unitPrice)} CR / CP</b></div>
-          <small>信用度から算出した基準 {money(o.baseUnitPrice ?? cargoBasePrice(game.companyTrust))} CR · 届け先 {formatLocation(o.destination)}</small>
+          <small>信用度から算出した基準 {money(o.baseUnitPrice ?? (50 + game.companyTrust * 3))} CR · 届け先 {formatLocation(o.destination)}</small>
         </button>})}</div>
       </>}
       {contractStep === 'rocket' && (() => {
