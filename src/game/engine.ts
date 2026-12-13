@@ -60,19 +60,23 @@ const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false)
 export function createNewGame(): GameState {
   const now = Date.now()
   const state: GameState = { credits: 300, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [...INITIAL_ROCKET_MARKET], unlockedRocketGeneration: 0, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
-  state.contractOffers = [makeContract('earth_freight_port', true, state), ...Array.from({length:2}, () => makeContract('earth_freight_port', false, state)), ...Array.from({length:3}, () => makeContract('selene_central', false, state))]
+  state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
   state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
   return state
 }
 const oldestIndex = <T extends {generatedAt:number}>(items:T[]) => items.reduce((oldest,item,i,all) => item.generatedAt < all[oldest].generatedAt ? i : oldest,0)
 function refreshOffers(state: GameState, now: number) {
-  for (const origin of ['earth_freight_port','selene_central'] as LocationId[]) {
-    while (now >= state.nextContractRefreshAt[origin]) {
-      const items = state.contractOffers.filter(o => o.origin === origin)
-      if (items.length) { const target = items[oldestIndex(items)]; state.contractOffers = state.contractOffers.filter(o => o.id !== target.id) }
-      state.contractOffers.push(makeContract(origin, false, state))
-      state.nextContractRefreshAt[origin] += CONTRACT_REFRESH_MS
-    }
+  // 契約候補は全物資を常時表示し、価格は最新の届け先需要から都度更新する。
+  const expected = 2 * CARGO.length
+  if (!Array.isArray(state.contractOffers) || state.contractOffers.length !== expected || state.contractOffers.some(o => typeof o.unitPrice !== 'number' || typeof o.demand !== 'number')) {
+    state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
+  } else {
+    state.contractOffers = state.contractOffers.map(offer => {
+      const cargo = CARGO.find(c => c.id === offer.cargo)
+      const destination: LocationId = offer.origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
+      const demand = state.cargoMarkets.find(m => m.locationId === destination && m.cargo === offer.cargo)?.demand ?? 50
+      return cargo ? { ...offer, destination, demand, unitPrice: cargoUnitPrice(cargo.base, demand) } : offer
+    })
   }
   while (now >= state.nextLunarRefreshAt) {
     if (state.lunarOffers.length) state.lunarOffers.splice(oldestIndex(state.lunarOffers),1)
@@ -82,6 +86,7 @@ function refreshOffers(state: GameState, now: number) {
 }
 function updateMarkets(state:GameState, now:number) {
   for (const market of state.cargoMarkets) {
+    if (typeof market.demand !== 'number' || !Number.isFinite(market.demand)) market.demand = typeof (market as any).supplyIndex === 'number' ? clamp(100 - (market as any).supplyIndex, 0, 100) : 50
     const hours = Math.max(0, now - market.updatedAt) / 3600000
     market.demand = clamp(market.demand + 2 * hours, 0, 100)
     market.updatedAt = now
@@ -143,8 +148,7 @@ export function launchContract(state:GameState, offerId:string, rocketId:string)
   const voyageOffer = { ...offer, cargoCP, total, remaining: total, advance: 0, durationSeconds: rocket.travelSeconds }
   const success = offer.isTutorial || Math.random() >= rocket.failureProbability
   next.voyages.push({id:id(),rocketId,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
-  rocket.status='in_flight'; next.contractOffers=next.contractOffers.filter(o=>o.id!==offerId)
-  next.contractOffers.push(makeContract(offer.origin,false,next))
+  rocket.status='in_flight'
   return next
 }
 export function startLunarDelivery(state:GameState, offerId:string):GameState {
