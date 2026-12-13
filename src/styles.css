@@ -228,3 +228,23 @@ footer span { float: right; }
 .launch-confirm{margin-top:18px;padding:16px;border:1px solid #d5ad74aa;border-radius:14px;background:linear-gradient(145deg,#24364b,#15263a)}.launch-confirm h4{margin:0 0 13px;font-size:17px}.launch-confirm>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #65738a55}.launch-confirm>div span{color:#aebccc;font-size:12px}.launch-confirm>div b{text-align:right;font-size:13px}.launch-confirm .launch-net{margin-top:5px;border-bottom:0}.launch-confirm .launch-net b{color:#f4d6a5;font-size:17px}.launch-button{width:100%;min-height:50px;font-size:15px}
 .secondary-button{min-height:42px;padding:9px 13px;border:1px solid #9cabbc88;border-radius:10px;background:#26384e;color:#e7edf2;font-size:13px;cursor:pointer}.secondary-button:disabled{opacity:.45;cursor:not-allowed}.rocket-sale-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #65738a55}.rocket-sale-row>div{display:grid;gap:3px}.rocket-sale-row span,.rocket-sale-row small{color:#aebccc;font-size:11px}.rocket-sale-row strong{color:#f4d6a5;font-size:17px}
 @media(max-width:420px){.wizard-progress{gap:6px}.wizard-progress>div{gap:5px;font-size:11px}.wizard-progress>div b{width:25px;height:25px}.cargo-choice{padding:13px}.rocket-sale-row{align-items:flex-start;flex-direction:column}.rocket-sale-row .secondary-button{width:100%}}
+
+
+/* Keep the live operations panel compact while allowing the fleet list to scroll. */
+.operations-overview {
+  max-height: 620px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8e795d #17263b;
+}
+.operations-overview .section-heading {
+  position: sticky;
+  top: -1px;
+  z-index: 3;
+  padding: 2px 0 12px;
+  background: linear-gradient(145deg, #1a2b40, #17263b);
+}
+@media(max-width:560px) {
+  .operations-overview { max-height: 570px; }
+}
