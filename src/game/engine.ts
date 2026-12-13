@@ -79,9 +79,7 @@ export function createNewGame(): GameState {
 const oldestIndex = <T extends {generatedAt:number}>(items:T[]) => items.reduce((oldest,item,i,all) => item.generatedAt < all[oldest].generatedAt ? i : oldest,0)
 function refreshOffers(state: GameState, now: number) {
   // 契約候補は全物資を常時表示し、価格は最新の届け先需要から都度更新する。
-  const expected = 2 * CARGO.length
-  const uniqueKeys = Array.isArray(state.contractOffers) ? new Set(state.contractOffers.map(o => `${o.origin}:${o.cargo}`)) : new Set<string>()
-  if (!Array.isArray(state.contractOffers) || state.contractOffers.length !== expected || uniqueKeys.size !== expected || state.contractOffers.some(o => typeof o.unitPrice !== 'number' || typeof o.demand !== 'number')) {
+  if (!Array.isArray(state.contractOffers) || state.contractOffers.some(o => !o || typeof o.unitPrice !== 'number' || typeof o.demand !== 'number')) {
     state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
   } else {
     const unique = new Map<string, ContractOffer>()
