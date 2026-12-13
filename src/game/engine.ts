@@ -4,7 +4,7 @@ import { CARGO, CONTRACT_REFRESH_MS, INITIAL_ROCKET_MARKET, LUNAR_REFRESH_MS, LU
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 export const cargoUnitPrice = (base: number, demand: number) => Math.round(base * (0.25 + 1.5 * clamp(demand, 0, 100) / 100))
-const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map((c,i) => ({ locationId, cargo: c.id, demand: [78,68,52,46,30,55][i], updatedAt: Date.now() })))
+const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map(c => ({ locationId, cargo: c.id, demand: locationId === 'selene_central' ? (c.demand === 'high' ? 75 : c.demand === 'low' ? 25 : 50) : 50, updatedAt: Date.now() })))
 const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', modelGeneration: 0, purchasePrice: 0, operatingCostBase: 90, locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
 const trustTier = (trust: number) => Math.floor(Math.max(0, trust) / 3)
 const nameA = ['オリオン','ペガサス','ノヴァ','ミネルヴァ','カシオペア','アルタイル','ヘリオス','アーク','ルミナ','ポラリス','セレス','アステリア']
