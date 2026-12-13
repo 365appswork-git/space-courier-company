@@ -127,7 +127,7 @@ export default function App() {
 
 
     {tab === 'contracts' && <section className="content-panel">
-      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>地球・月間 契約市場</h3></div><span className="small-muted">15分ごとに更新</span></div>
+      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>地球・月間 契約市場</h3></div><span className="small-muted">需要に応じて単価変動</span></div>
       <div className="market-switch"><button className={market === 'earth_freight_port' ? 'active' : ''} onClick={() => setMarket('earth_freight_port')}>地球側貨物港発</button><button className={market === 'selene_central' ? 'active' : ''} onClick={() => setMarket('selene_central')}>セレネ中央基地発</button></div>
       <p className="small-muted">物資を選び、次にロケットを選びます。単価は届け先の需要で決まり、輸送量はロケットの積載上限になります。</p>
       {offers.map(o => {
@@ -135,7 +135,7 @@ export default function App() {
         const cargo = CARGO.find(item => item.id === o.cargo)
         return <article className="offer-card" key={o.id}>
           <div className="offer-top"><strong>{cargo?.name ?? o.cargo}</strong><span className="pill">STEP 1 · 物資</span></div>
-          <div className="demand-panel"><div className="demand-heading"><span>届け先の需要</span><strong>{Math.round(o.demand)} / 100</strong></div><div className="demand-track"><span style={{width:o.demand+'%'}}/></div><div className="demand-scale"><span>低い</span><span>高い</span></div></div>
+          <div className="demand-panel"><div className="demand-heading"><span>届け先の需要</span><strong>{Math.round(o.demand)} / 100</strong></div><div className="demand-track" role="progressbar" aria-label="届け先の需要" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(o.demand)}><span style={{width:o.demand+'%'}}/></div><div className="demand-scale"><span>低い</span><span>高い</span></div></div>
           <div className="contract-breakdown"><div><span>基本単価</span><strong>{money(cargo?.base ?? 0)} CR / CP</strong></div><div><span>現在の物資単価</span><strong className="contract-total">{money(o.unitPrice)} CR / CP</strong></div></div>
           <div className="rocket-choice-heading">STEP 2 · ロケットを選択</div>
           {candidates.length ? <div className="rocket-choice-list">{candidates.map(r => { const cost=operatingCost(r,r.capacityCP), total=o.unitPrice*r.capacityCP, advance=Math.round(total/3), remaining=total-advance; return <div className="rocket-choice" key={r.id}><div className="rocket-choice-top"><strong>{r.name}</strong><span>{r.capacityCP} CP積載 · 事故率 {Math.round(r.failureProbability*100)}%</span></div><div className="rocket-choice-values"><div><span>輸送量</span><b>{r.capacityCP} CP</b></div><div><span>契約金額（単価 × 積載量）</span><b>{money(total)} CR</b></div><div><span>出発時の前金（1/3）</span><b>{money(advance)} CR</b></div><div><span>成功到着時の残金（2/3）</span><b>{money(remaining)} CR</b></div><div><span>運航費</span><b>{money(cost)} CR</b></div><div className="net-profit"><span>成功時の差引利益</span><b>{money(total-cost)} CR</b></div><div><span>片道時間</span><b>{r.travelSeconds} 秒</b></div></div><button className="primary-button" disabled={game.credits<cost} onClick={()=>launch(o.id,r.id)}>{r.name} で出発</button></div>})}</div> : <p className="warning-text">この拠点に待機中のロケットがいません。</p>}
