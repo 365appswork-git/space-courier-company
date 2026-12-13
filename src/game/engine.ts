@@ -1,27 +1,53 @@
-import type { CargoMarketState, ContractOffer, GameState, LocationId, LunarOffer, Rocket } from './types'
-import { CARGO, CONTRACT_REFRESH_MS, LUNAR_REFRESH_MS, LUNAR_ROUTES, ROCKET_MODELS } from './config'
+import type { CargoMarketState, ContractOffer, GameState, LocationId, LunarOffer, Rocket, RocketModel } from './types'
+import { CARGO, CONTRACT_REFRESH_MS, INITIAL_ROCKET_MARKET, LUNAR_REFRESH_MS, LUNAR_ROUTES } from './config'
 
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
 const demandFactor = (m: CargoMarketState) => clamp(({ high: 1.2, normal: 1, low: .85 }[m.demand]) * clamp(1.35 - .007 * m.supplyIndex, .75, 1.35), .75, 1.35)
 const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map(c => ({ locationId, cargo: c.id, demand: locationId === 'selene_central' ? c.demand : 'normal' as const, supplyIndex: 50, updatedAt: Date.now() })))
-const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
-const trustTier = (trust: number) => Math.min(4, Math.floor(trust / 3))
-export const operatingCost = (rocket: Rocket, cargoCP: number) => {
-  const model = ROCKET_MODELS.find(item => item.id === rocket.model)
-  const base = rocket.model === 'old_comet' ? 90 : model?.operatingCostBase ?? 110
-  return base + 20 * cargoCP
+const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', modelGeneration: 0, purchasePrice: 0, operatingCostBase: 90, locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
+const trustTier = (trust: number) => Math.floor(Math.max(0, trust) / 3)
+const nameA = ['オリオン','ペガサス','ノヴァ','ミネルヴァ','カシオペア','アルタイル','ヘリオス','アーク','ルミナ','ポラリス','セレス','アステリア']
+const nameB = ['ランナー','キャリア','ホッパー','トランスポーター','フレイター','エクスプレス','ワゴン','クルーザー']
+const pick = <T,>(items:T[]) => items[Math.floor(Math.random()*items.length)]
+function generateRocketGeneration(generation:number):RocketModel[] {
+  const baseCapacity = 8 * Math.pow(2.1,generation)
+  const styles = [
+    { label:'大型貨物型', capacity:1.16, risk:.035, speed:1.18, cost:1.28 },
+    { label:'高速輸送型', capacity:.86, risk:-.025, speed:.78, cost:1.12 },
+    { label:'汎用輸送型', capacity:1, risk:0, speed:1, cost:1 },
+  ]
+  return styles.map((style,index)=>{
+    const capacityCP=Math.max(8,Math.round(baseCapacity*style.capacity*(.9+Math.random()*.2)))
+    const failureProbability=clamp(.09+Math.random()*.08+style.risk-generation*.003,.015,.32)
+    const travelSeconds=Math.max(55,Math.round(180*Math.pow(.96,generation)*style.speed*(.88+Math.random()*.24)))
+    const quality=.9+Math.random()*.2
+    const price=Math.round(1800*Math.pow(capacityCP/8,1.65)*quality)
+    const operatingCostBase=Math.round(110*Math.pow(capacityCP/8,1.25)*style.cost*quality)
+    return {id:`gen${generation}_${index}_${id()}`,name:`${pick(nameA)}級 ${pick(nameB)}`,generation,price,capacityCP,failureProbability,travelSeconds,trustRequired:generation*3,operatingCostBase,description:`第${generation}世代・${style.label}。設計ごとに性能が異なる。`}
+  })
 }
+function ensureRocketGenerations(state:GameState) {
+  const target=trustTier(state.companyTrust)
+  if(!Array.isArray(state.rocketMarket)) state.rocketMarket=[...INITIAL_ROCKET_MARKET]
+  if(typeof state.unlockedRocketGeneration!=='number') state.unlockedRocketGeneration=0
+  while(state.unlockedRocketGeneration<target) {
+    const generation=state.unlockedRocketGeneration+1
+    state.rocketMarket.push(...generateRocketGeneration(generation))
+    state.unlockedRocketGeneration=generation
+  }
+}
+export const operatingCost = (rocket: Rocket, cargoCP: number) => (rocket.operatingCostBase ?? (rocket.model==='old_comet'?90:110)) + 20*cargoCP
 const makeContract = (origin: LocationId, tutorial = false, state?: GameState): ContractOffer => {
   const destination: LocationId = origin === 'earth_freight_port' ? 'selene_central' : 'earth_freight_port'
   const cargo = tutorial ? CARGO.find(item => item.id === 'living_supplies')! : CARGO[Math.floor(Math.random() * CARGO.length)]
   const market = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)
   const tier = state ? trustTier(state.companyTrust) : 0
   // 信頼度で大口契約の上限を広げる。小口契約も常に残し、少積載機が仕事を失わないようにする。
-  const unlockedMax = tier === 0 ? 6 : tier === 1 ? 10 : tier <= 3 ? 14 : 18
+  const unlockedMax = Math.max(6,Math.round(6*Math.pow(2.1,tier)))
   const maxSingleRocketCapacity = state?.rockets.reduce((max, rocket) => Math.max(max, rocket.capacityCP), 6) ?? 6
   const upperCargo = Math.min(unlockedMax, maxSingleRocketCapacity)
-  const lowerCargo = Math.min(3, upperCargo)
+  const lowerCargo = Math.min(tier===0?3:3+Math.floor(tier*.8),upperCargo)
   const qty = tutorial ? 3 : lowerCargo + Math.floor(Math.random() * (upperCargo - lowerCargo + 1))
   const random = .9 + Math.random() * .2
   const marketMultiplier = market ? demandFactor(market) : 1
@@ -46,7 +72,7 @@ const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false)
 }
 export function createNewGame(): GameState {
   const now = Date.now()
-  const state: GameState = { credits: 300, companyTrust: 0, rockets: [makeRocket()], contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
+  const state: GameState = { credits: 300, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [...INITIAL_ROCKET_MARKET], unlockedRocketGeneration: 0, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
   state.contractOffers = [makeContract('earth_freight_port', true, state), ...Array.from({length:2}, () => makeContract('earth_freight_port', false, state)), ...Array.from({length:3}, () => makeContract('selene_central', false, state))]
   state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
   return state
@@ -77,6 +103,8 @@ function updateMarkets(state:GameState, now:number) {
 }
 export function simulate(state:GameState, now=Date.now()): GameState {
   const next = structuredClone(state)
+  if (typeof next.lunarAutoDispatch !== 'boolean') next.lunarAutoDispatch = true
+  ensureRocketGenerations(next)
   updateMarkets(next, now)
   refreshOffers(next, now)
   for (const voyage of next.voyages) {
@@ -98,13 +126,23 @@ export function simulate(state:GameState, now=Date.now()): GameState {
       if (voyage.offer.isTutorial) next.hasCompletedFirstVoyage = true
     }
   }
-  if (next.lunarDelivery && !next.lunarDelivery.resolved && now >= next.lunarDelivery.arrivesAt) {
-    next.lunarDelivery.resolved = true
-    next.credits += next.lunarDelivery.offer.reward
+  while (next.lunarDelivery && !next.lunarDelivery.resolved && now >= next.lunarDelivery.arrivesAt) {
+    const completed = next.lunarDelivery
+    const completedAt = completed.arrivesAt
+    completed.resolved = true
+    next.credits += completed.offer.reward
     next.companyTrust += 1
-    const market = next.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === CARGO.find(c => c.name === next.lunarDelivery?.offer.cargo)?.id)
-    if (market) market.supplyIndex = clamp(market.supplyIndex + 2 * next.lunarDelivery.offer.packages,0,100)
+    const market = next.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === CARGO.find(c => c.name === completed.offer.cargo)?.id)
+    if (market) market.supplyIndex = clamp(market.supplyIndex + 2 * completed.offer.packages,0,100)
+    ensureRocketGenerations(next)
+    if (!next.lunarAutoDispatch) break
+    const best = [...next.lunarOffers].sort((a,b)=>(b.reward-a.reward)||(a.durationSeconds-b.durationSeconds))[0]
+    if (!best) break
+    next.lunarOffers = next.lunarOffers.filter(o=>o.id!==best.id)
+    next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
+    next.lunarDelivery = {id:id(),offer:best,arrivesAt:completedAt+best.durationSeconds*1000,resolved:false}
   }
+  ensureRocketGenerations(next)
   next.lastSimulatedAt = now
   return next
 }
@@ -128,11 +166,26 @@ export function startLunarDelivery(state:GameState, offerId:string):GameState {
   next.lunarOffers=next.lunarOffers.filter(o=>o.id!==offerId); next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
   return next
 }
-export function buyRocket(state:GameState, location:LocationId, modelId: Rocket['model']='standard_comet'):GameState {
-  const model=ROCKET_MODELS.find(item=>item.id===modelId)
-  if(!model || state.credits<model.price || state.companyTrust<model.trustRequired) return state
-  const next=structuredClone(state); next.credits-=model.price
+export function setLunarAutoDispatch(state:GameState, enabled:boolean):GameState {
+  const next=structuredClone(state)
+  next.lunarAutoDispatch=enabled
+  if(enabled && (!next.lunarDelivery || next.lunarDelivery.resolved)) {
+    const best=[...next.lunarOffers].sort((a,b)=>(b.reward-a.reward)||(a.durationSeconds-b.durationSeconds))[0]
+    if(best) {
+      next.lunarOffers=next.lunarOffers.filter(o=>o.id!==best.id)
+      next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
+      next.lunarDelivery={id:id(),offer:best,arrivesAt:Date.now()+best.durationSeconds*1000,resolved:false}
+    }
+  }
+  return next
+}
+export function buyRocket(state:GameState, location:LocationId, modelId:string):GameState {
+  const next=structuredClone(state)
+  ensureRocketGenerations(next)
+  const model=next.rocketMarket.find(item=>item.id===modelId)
+  if(!model || next.credits<model.price || next.companyTrust<model.trustRequired) return state
+  next.credits-=model.price
   const number=next.rockets.length+1
-  next.rockets.push({id:id(),name:`${model.name} ${String(number).padStart(2,'0')}`,model:model.id,locationId:location,capacityCP:model.capacityCP,failureProbability:model.failureProbability,travelSeconds:model.travelSeconds,status:'idle'})
+  next.rockets.push({id:id(),name:`${model.name} ${String(number).padStart(2,'0')}`,model:model.id,modelGeneration:model.generation,purchasePrice:model.price,operatingCostBase:model.operatingCostBase,locationId:location,capacityCP:model.capacityCP,failureProbability:model.failureProbability,travelSeconds:model.travelSeconds,status:'idle'})
   return next
 }
