@@ -115,21 +115,6 @@ export default function App() {
     </nav>
     <p className="notice" role="status">{notice}</p>
 
-    <section className="operations-overview">
-      <div className="section-heading"><div><p className="eyebrow">LIVE OPERATIONS</p><h3>現在の運航状況</h3></div><span className="live-indicator"><i/> LIVE</span></div>
-      {activeVoyages.length === 0 && !activeLunar && <div className="empty-operations"><span>✧</span><div><strong>現在、進行中の配送はありません</strong><p>契約市場から次の輸送ミッションを選びましょう。</p></div></div>}
-      {activeVoyages.map(v => <article className="live-operation" key={v.id}>
-        <div className="live-operation-heading"><strong>🚀 {game.rockets.find(r => r.id === v.rocketId)?.name ?? 'ロケット'} · {cargoNames[v.offer.cargo] ?? v.offer.cargo}</strong><span className="pill">ロケット便</span></div>
-        <RocketFlight voyage={v}/>
-      </article>)}
-      {activeLunar && <article className="live-operation lunar-operation">
-        <div className="live-operation-heading"><strong>◉ 月面共同ローバー配送</strong><span className="pill">小口配送</span></div>
-        <p className="route">{activeLunar.offer.origin} <span>→</span> {activeLunar.offer.destination}</p>
-        <RoverFlight delivery={activeLunar}/>
-        <p className="small-muted">報酬 {money(activeLunar.offer.reward)} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p>
-      </article>}
-    </section>
-
     {latestOutcome && <VoyageOutcome key={latestOutcome.id} voyage={latestOutcome}/>}
 
 
@@ -185,6 +170,21 @@ export default function App() {
       {game.lunarOffers.map(o => <article className="offer-card" key={o.id}><div className="offer-top"><strong>{o.cargo}</strong><span className="pill">{o.packages} 梱包</span></div><p className="route">{o.origin} <span>→</span> {o.destination}</p><div className="offer-numbers"><div><small>報酬</small><b>{money(o.reward)} CR</b></div><div><small>所要時間</small><b>{o.durationSeconds}秒</b></div></div><button className="primary-button" disabled={!!activeLunar} onClick={() => lunar(o.id)}>この配送を受注</button></article>)}
       <p className="small-muted">候補は3件。受注時に即時補充、定期更新は1時間ごとです。自動運送ONなら完了後に利益最大の依頼を選びます。ロケット0機のときは再起用の30秒・70 CR以上の依頼を保証します。</p>
     </section>}
+
+    <section className="operations-overview">
+      <div className="section-heading"><div><p className="eyebrow">LIVE OPERATIONS</p><h3>現在の運航状況</h3></div><span className="live-indicator"><i/> LIVE</span></div>
+      {activeVoyages.length === 0 && !activeLunar && <div className="empty-operations"><span>✧</span><div><strong>現在、進行中の配送はありません</strong><p>契約市場から次の輸送ミッションを選びましょう。</p></div></div>}
+      {activeVoyages.map(v => <article className="live-operation" key={v.id}>
+        <div className="live-operation-heading"><strong>🚀 {game.rockets.find(r => r.id === v.rocketId)?.name ?? 'ロケット'} · {cargoNames[v.offer.cargo] ?? v.offer.cargo}</strong><span className="pill">ロケット便</span></div>
+        <RocketFlight voyage={v}/>
+      </article>)}
+      {activeLunar && <article className="live-operation lunar-operation">
+        <div className="live-operation-heading"><strong>◉ 月面共同ローバー配送</strong><span className="pill">小口配送</span></div>
+        <p className="route">{activeLunar.offer.origin} <span>→</span> {activeLunar.offer.destination}</p>
+        <RoverFlight delivery={activeLunar}/>
+        <p className="small-muted">報酬 {money(activeLunar.offer.reward)} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p>
+      </article>}
+    </section>
 
     <footer>宇宙運送会社、はじめました <span>— EARTH · MOON · BEYOND</span></footer>
   </main>
