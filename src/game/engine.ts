@@ -71,7 +71,7 @@ const makeLunarOffer = (state: GameState, recovery: boolean, _guaranteed = false
 }
 export function createNewGame(): GameState {
   const now = Date.now()
-  const state: GameState = { credits: 300, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [...INITIAL_ROCKET_MARKET], unlockedRocketGeneration: 0, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
+  const state: GameState = { credits: 100000, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [...INITIAL_ROCKET_MARKET], unlockedRocketGeneration: 0, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
   state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
   state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
   return state
