@@ -64,7 +64,7 @@ const makeLunarOffer = (state: GameState, recovery: boolean, guaranteed = false)
   const market = state.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === cargo.id)
   const factor = market ? demandFactor(market) : 1
   const random = .9 + Math.random() * .2
-  const trustTierNow = trustTier(state.companyTrust)
+  const trustTierNow = Math.min(3,trustTier(state.companyTrust))
   const financialTier = Math.min(3, Math.floor(Math.max(0, state.credits - 300) / 2500))
   const scale = 1 + trustTierNow * .18 + financialTier * .12
   const reward = guaranteed ? Math.max(70, Math.round(70 * factor * random)) : Math.round((40 + packages * 20) * factor * random * (route.seconds === 30 ? 1 : route.seconds === 45 ? 1.05 : 1.1) * scale)
