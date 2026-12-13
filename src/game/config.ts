@@ -7,7 +7,7 @@ export const INITIAL_ROCKET_MARKET: RocketModel[] = [
 export const LUNAR_REFRESH_MS = 60 * 60 * 1000
 export const CONTRACT_REFRESH_MS = 15 * 60 * 1000
 export const CARGO = [
-  { id: 'living_supplies', name: '生活物資', base: 120, demand: 'high' as const, impact: 3 },
+  { id: 'living_supplies', name: '生活物資', base: 120, demand: 'high' as const, impact: 5 },
   { id: 'water_oxygen', name: '水・酸素補給', base: 130, demand: 'high' as const, impact: 3 },
   { id: 'maintenance_parts', name: '汎用整備部品', base: 130, demand: 'normal' as const, impact: 3 },
   { id: 'power_comms', name: '電力・通信制御ユニット', base: 150, demand: 'normal' as const, impact: 3 },
