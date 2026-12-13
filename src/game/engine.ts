@@ -54,7 +54,7 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const cargo = tutorial ? CARGO.find(item => item.id === 'living_supplies')! : CARGO[Math.floor(Math.random() * CARGO.length)]
   const demand = state?.cargoMarkets.find(m => m.locationId === destination && m.cargo === cargo.id)?.demand ?? 50
   const priceTrust = state?.companyTrust ?? 0
-  const baseUnitPrice = cargoBasePrice(priceTrust) * (cargo.base / 130)
+  const baseUnitPrice = cargoBasePrice(priceTrust)
   return { id:id(), origin, destination, cargo:cargo.id, baseUnitPrice, priceTrust, unitPrice:cargoUnitPrice(baseUnitPrice,demand), demand, cargoCP:0, total:0, advance:0, remaining:0, durationSeconds:180, isTutorial:tutorial, generatedAt:Date.now() }
 }
 const makeLunarOffer = (state: GameState, recovery: boolean, _guaranteed = false): LunarOffer => {
@@ -98,7 +98,7 @@ function refreshOffers(state: GameState, now: number) {
       const priceTrust = existing.priceTrust ?? -1
       const baseUnitPrice = priceTrust === state.companyTrust && typeof existing.baseUnitPrice === 'number'
         ? existing.baseUnitPrice
-        : cargoBasePrice(state.companyTrust) * (cargo.base / 130)
+        : cargoBasePrice(state.companyTrust)
       return { ...existing, destination, demand, priceTrust: state.companyTrust, baseUnitPrice, unitPrice: cargoUnitPrice(baseUnitPrice, demand) }
     }))
   }
