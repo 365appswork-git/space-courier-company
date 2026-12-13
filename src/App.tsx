@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyRocket, createNewGame, launchContract, operatingCost, simulate, startLunarDelivery } from './game/engine'
+import { buyRocket, createNewGame, launchContract, operatingCost, setLunarAutoDispatch, simulate, startLunarDelivery } from './game/engine'
 import { clearGameSave, loadGame, saveGame } from './game/storage'
-import { CARGO, LOCATIONS, ROCKET_MODELS } from './game/config'
+import { CARGO, LOCATIONS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
 
 type Tab = 'contracts' | 'rockets' | 'lunar'
@@ -100,6 +100,13 @@ export default function App() {
       <article className="metric-card"><span className="metric-icon">◉</span><span className="metric-label">月面小口配送</span><strong className="metric-word">{activeLunar ? '配送中' : '待機中'}</strong></article>
     </section>
 
+    <nav className="tabs" aria-label="ゲームメニュー">
+      <button className={tab === 'contracts' ? 'selected' : ''} onClick={() => setTab('contracts')}>契約市場</button>
+      <button className={tab === 'rockets' ? 'selected' : ''} onClick={() => setTab('rockets')}>ロケット購入</button>
+      <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
+    </nav>
+    <p className="notice" role="status">{notice}</p>
+
     <section className="operations-overview">
       <div className="section-heading"><div><p className="eyebrow">LIVE OPERATIONS</p><h3>現在の運航状況</h3></div><span className="live-indicator"><i/> LIVE</span></div>
       {activeVoyages.length === 0 && !activeLunar && <div className="empty-operations"><span>✧</span><div><strong>現在、進行中の配送はありません</strong><p>契約市場から次の輸送ミッションを選びましょう。</p></div></div>}
@@ -117,12 +124,7 @@ export default function App() {
 
     {latestOutcome && <VoyageOutcome key={latestOutcome.id} voyage={latestOutcome}/>}
 
-    <nav className="tabs" aria-label="ゲームメニュー">
-      <button className={tab === 'contracts' ? 'selected' : ''} onClick={() => setTab('contracts')}>契約市場</button>
-      <button className={tab === 'rockets' ? 'selected' : ''} onClick={() => setTab('rockets')}>ロケット</button>
-      <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
-    </nav>
-    <p className="notice" role="status">{notice}</p>
+
 
     {tab === 'contracts' && <section className="content-panel">
       <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>地球・月間 契約市場</h3></div><span className="small-muted">15分ごとに更新</span></div>
@@ -162,19 +164,20 @@ export default function App() {
       <p className="small-muted">候補は各市場3件。受注すると同じ市場に1件補充されます。</p>
     </section>}
 
-    {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理</h3></div></div>
+    {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理・購入</h3></div></div>
       {game.rockets.map(r => <article className="offer-card" key={r.id}><div className="offer-top"><strong>🚀 {r.name}</strong><span className="pill">{r.status === 'idle' ? '待機中' : '運航中'}</span></div><p className="route">{formatLocation(r.locationId)}</p><p className="small-muted">積載上限 {r.capacityCP} CP · 通常失敗率 {Math.round(r.failureProbability * 100)}% · 片道 {r.travelSeconds}秒</p></article>)}
       <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると、上位機体が解放されます。</p>
-      {ROCKET_MODELS.map(model => <article className="offer-card" key={model.id}><div className="offer-top"><strong>{model.name}</strong><span className="pill">{model.trustRequired===0?'購入可能':`信用 ${model.trustRequired} pt必要`}</span></div><p className="small-muted">{model.description}</p><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
+      {game.rocketMarket.map(model => <article className="offer-card" key={model.id}><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
       <section className="offer-card" aria-label="デバッグ機能"><div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
     </section>}
 
     {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">SHARED ROVER NETWORK</p><h3>月面基地の小口配送</h3></div><span className="pill">ロケット不要</span></div>
       <p className="small-muted">共同運営の無人電動貨物ローバー網を利用します。ロケット運航とは別枠で、同時に1件進行できます。</p>
+      <div className="auto-dispatch-control"><div><strong>小口配送の自動運送</strong><p className="small-muted">配送完了後、報酬が最も高い依頼を自動で開始します。</p></div><button className={game.lunarAutoDispatch ? "primary-button auto-enabled" : "primary-button"} aria-pressed={game.lunarAutoDispatch} onClick={() => act(setLunarAutoDispatch(game,!game.lunarAutoDispatch),game.lunarAutoDispatch ? "小口配送の自動運送をOFFにしました。" : "小口配送の自動運送をONにしました。")}>{game.lunarAutoDispatch ? "自動運送 ON" : "自動運送 OFF"}</button></div>
       {activeLunar && <article className="offer-card running"><strong>配送中：{activeLunar.offer.origin} → {activeLunar.offer.destination}</strong><p className="small-muted">報酬 {activeLunar.offer.reward} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p></article>}
       {game.lunarDelivery?.resolved && <p className="success-text">月面配送が完了し、報酬を受け取りました。</p>}
       {game.lunarOffers.map(o => <article className="offer-card" key={o.id}><div className="offer-top"><strong>{o.cargo}</strong><span className="pill">{o.packages} 梱包</span></div><p className="route">{o.origin} <span>→</span> {o.destination}</p><div className="offer-numbers"><div><small>報酬</small><b>{money(o.reward)} CR</b></div><div><small>所要時間</small><b>{o.durationSeconds}秒</b></div></div><button className="primary-button" disabled={!!activeLunar} onClick={() => lunar(o.id)}>この配送を受注</button></article>)}
-      <p className="small-muted">候補は3件。受注時に即時補充、定期更新は1時間ごとです。ロケット0機のときは再起用の30秒・70 CR以上の依頼を保証します。</p>
+      <p className="small-muted">候補は3件。受注時に即時補充、定期更新は1時間ごとです。自動運送ONなら完了後に利益最大の依頼を選びます。ロケット0機のときは再起用の30秒・70 CR以上の依頼を保証します。</p>
     </section>}
 
     <footer>宇宙運送会社、はじめました <span>— EARTH · MOON · BEYOND</span></footer>
