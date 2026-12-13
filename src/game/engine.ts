@@ -193,7 +193,8 @@ export function buyRocket(state:GameState, location:LocationId, modelId:string):
   return next
 }
 
-export const rocketSalePrice = (rocket: Rocket) => rocket.capacityCP * 100
+export const ROCKET_RESALE_PER_CP = 100
+export const rocketSalePrice = (rocket: Rocket) => rocket.capacityCP * ROCKET_RESALE_PER_CP
 export function sellRocket(state: GameState, rocketId: string): GameState {
   const next = structuredClone(state)
   const rocket = next.rockets.find(r => r.id === rocketId)
