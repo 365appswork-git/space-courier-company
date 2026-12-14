@@ -37,12 +37,11 @@ function generateRocketGeneration(generation:number):RocketModel[] {
   })
 }
 function ensureRocketGenerations(state:GameState) {
-  const target=trustTier(state.companyTrust)
   if(!Array.isArray(state.rocketMarket)) state.rocketMarket=[...INITIAL_ROCKET_MARKET]
   if(typeof state.unlockedRocketGeneration!=='number') state.unlockedRocketGeneration=0
-  // 世代解放は信用度3ptごとの従来ルールを維持し、購入条件のみ世代に応じて引き上げる。
+  // 購入条件を満たす世代だけを、その解放時点で初めて生成する。
   state.rocketMarket = state.rocketMarket.map(model => ({ ...model, trustRequired: rocketTrustRequirement(model.generation) }))
-  while(state.unlockedRocketGeneration<target) {
+  while(rocketTrustRequirement(state.unlockedRocketGeneration+1)<=state.companyTrust) {
     const generation=state.unlockedRocketGeneration+1
     state.rocketMarket.push(...generateRocketGeneration(generation))
     state.unlockedRocketGeneration=generation
