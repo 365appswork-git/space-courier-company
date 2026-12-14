@@ -9,6 +9,35 @@ const money = (n: number) => new Intl.NumberFormat('ja-JP').format(n)
 const remaining = (at: number) => Math.max(0, Math.ceil((at - Date.now()) / 1000))
 const cargoNames: Record<string, string> = { living_supplies: '生活物資', water_oxygen: '水・酸素補給', maintenance_parts: '汎用整備部品', power_comms: '電力・通信制御ユニット', structure: 'モジュール構造材', pipes: '配管・ケーブル資材' }
 
+
+function CargoMark({ cargoId }: { cargoId: string }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+  return <svg className={`cargo-mark cargo-mark-${cargoId}`} viewBox="0 0 64 64" role="img" aria-label={cargoNames[cargoId] ?? '輸送物資'}>
+    <circle cx="32" cy="32" r="29" fill="currentColor" opacity=".09"/>
+    {cargoId === 'water_oxygen' ? <g {...common}><path d="M32 10 C24 22 18 29 18 39a14 14 0 0 0 28 0c0-10-6-17-14-29Z"/><path d="M25 41c1 4 4 6 8 6"/></g>
+      : cargoId === 'maintenance_parts' ? <g {...common}><path d="M39 13a13 13 0 0 0-15 17L12 42l10 10 12-12a13 13 0 0 0 17-15l-8 8-9-9Z"/><circle cx="22" cy="42" r="2"/></g>
+      : cargoId === 'power_comms' ? <g {...common}><path d="M35 9 18 35h12l-2 20 19-29H35Z"/><path d="M12 17h7M45 13h7M48 47h6"/></g>
+      : cargoId === 'structure' ? <g {...common}><path d="M13 23 32 12l19 11v20L32 54 13 43Z"/><path d="m13 23 19 11 19-11M32 34v20M22 18l20 11"/></g>
+      : cargoId === 'pipes' ? <g {...common}><path d="M17 14v22a8 8 0 0 0 8 8h14a8 8 0 0 0 8-8V24"/><path d="M11 14h12M41 14h12M41 8v12M11 8v12"/><path d="M25 44v8M39 44v8"/></g>
+      : <g {...common}><path d="M16 25 32 15l16 10v22L32 56 16 47Z"/><path d="m16 25 16 10 16-10M32 35v21M23 20l18 11"/></g>}
+  </svg>
+}
+
+function ContractScene() {
+  return <div className="contract-scene" aria-label="地球から月へ貨物を運ぶロケットのイラスト">
+    <svg viewBox="0 0 720 210" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+      <defs><radialGradient id="sceneEarth"><stop stopColor="#8fc3c4"/><stop offset="1" stopColor="#315d78"/></radialGradient><radialGradient id="sceneMoon"><stop stopColor="#f0e4c7"/><stop offset="1" stopColor="#8c939b"/></radialGradient></defs>
+      <g fill="#f4d8a4" opacity=".8"><circle cx="108" cy="38" r="2"/><circle cx="238" cy="60" r="1.5"/><circle cx="390" cy="24" r="2"/><circle cx="520" cy="70" r="1.5"/><circle cx="648" cy="34" r="2"/><circle cx="338" cy="172" r="1.5"/></g>
+      <circle cx="38" cy="142" r="105" fill="url(#sceneEarth)"/><path d="M-5 106q35-32 68-9t53 4q-10 34-41 42t-56 30Z" fill="#91b89c" opacity=".8"/><path d="M-18 174q35-25 69-4t68-4" fill="none" stroke="#c7dfd4" strokeWidth="7" opacity=".45"/>
+      <circle cx="650" cy="145" r="76" fill="url(#sceneMoon)"/><g fill="#7d858e" opacity=".24"><circle cx="624" cy="120" r="13"/><circle cx="674" cy="164" r="18"/><circle cx="642" cy="190" r="8"/></g>
+      <path d="M128 95Q350 -5 584 94" fill="none" stroke="#e3c18d" strokeWidth="2" strokeDasharray="5 9" opacity=".75"/>
+      <g transform="translate(330 75) rotate(-8)"><path d="M-40 22-67 8l8 18-8 18 27-12Z" fill="#bd8d55"/><path d="M-28 7Q0-16 33 7v30Q0 58-28 37Z" fill="#dce2df" stroke="#f4d8a4" strokeWidth="2"/><path d="M-4 0Q20 0 33 7L-4 19Z" fill="#e6ad68"/><circle cx="6" cy="24" r="8" fill="#4c657a" stroke="#f5d8a0" strokeWidth="2"/><path d="m-24 34-19 17 25-6m42-11 19 17-25-6" fill="#8798a4" stroke="#dce2df" strokeWidth="2"/><path d="M-40 22-72 12l15 14-15 14 32-10Z" fill="#e9a75c"/><path d="M-40 22-64 16l12 10-12 10 24-7Z" fill="#fff0b8"/></g>
+      <g transform="translate(592 91)" fill="none" stroke="#e7d7b8" strokeWidth="2" opacity=".8"><path d="M0 0v-24m-8 24h16M-5-24h10l-5-8Z"/><path d="M-13-10 0-17l13 7"/></g>
+    </svg>
+    <div className="contract-scene-caption"><span>EARTH FREIGHT PORT</span><b>定期輸送ルート</b><span>SELENE CENTRAL</span></div>
+  </div>
+}
+
 function RocketFlight({ voyage }: { voyage: Voyage }) {
   const seconds = remaining(voyage.arrivesAt)
   const total = Math.max(1, voyage.offer.durationSeconds)
@@ -61,6 +90,7 @@ export default function App() {
   const [game, setGame] = useState<GameState>(() => loadGame())
   const [tab, setTab] = useState<Tab>('contracts')
   const [market, setMarket] = useState<LocationId>('earth_freight_port')
+  const [contractSort, setContractSort] = useState<'reward' | 'demand' | 'unitPrice'>('reward')
   const [contractStep, setContractStep] = useState<'cargo' | 'rocket'>('cargo')
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null)
   const [selectedRocketId, setSelectedRocketId] = useState<string | null>(null)
@@ -120,17 +150,19 @@ export default function App() {
 
 
     {tab === 'contracts' && <section className="content-panel contract-wizard">
-      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>輸送ミッションを選ぶ</h3></div></div>
+      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>輸送ミッションを選ぶ</h3></div><span className="contract-count">{offers.length}件の契約</span></div>
+      <ContractScene />
       <div className="market-switch"><button className={market === 'earth_freight_port' ? 'active' : ''} onClick={() => changeMarket('earth_freight_port')}>地球側から出発</button><button className={market === 'selene_central' ? 'active' : ''} onClick={() => changeMarket('selene_central')}>月側から出発</button></div>
       <div className="wizard-progress"><div className={contractStep === 'cargo' ? 'current' : 'done'}><b>1</b><span>物資を選ぶ</span></div><i/><div className={contractStep === 'rocket' ? 'current' : ''}><b>2</b><span>ロケットを選ぶ</span></div></div>
       {contractStep === 'cargo' && <>
-        <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>需要が高い物資ほど単価が高くなります。基本単価 = 50 + 信用度×3 + 0〜信用度÷3 のランダム加算です。需要バーと単価を比べて選びましょう。</p></div>
-        <div className="cargo-choice-list">{offers.map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket')}}>
-          <div className="cargo-choice-head"><strong>{cargo?.name ?? o.cargo}</strong><span>選択する →</span></div>
-          <div className="demand-heading"><span>届け先の需要</span><strong>{Math.round(o.demand)} / 100</strong></div>
+        <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>物資カードを比較して、報酬と市場需要のバランスがよい契約を選びましょう。</p></div>
+        <div className="contract-list-toolbar"><span>{market === 'earth_freight_port' ? '地球発の輸送契約' : '月面発の輸送契約'}</span><label>並び替え<select value={contractSort} onChange={e=>setContractSort(e.target.value as typeof contractSort)}><option value="reward">推定報酬順</option><option value="demand">需要が高い順</option><option value="unitPrice">単価が高い順</option></select></label></div>
+        <div className="cargo-choice-list">{[...offers].sort((a,b)=>contractSort==='demand'?b.demand-a.demand:contractSort==='unitPrice'?b.unitPrice-a.unitPrice:(b.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===b.origin).map(r=>r.capacityCP)))-(a.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===a.origin).map(r=>r.capacityCP)))).map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); const bestCapacity=Math.max(0,...readyRockets.filter(r=>r.locationId===o.origin).map(r=>r.capacityCP)); const estimate=o.unitPrice*bestCapacity; return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket')}}>
+          <div className="cargo-choice-head"><span className="cargo-title"><CargoMark cargoId={o.cargo}/><strong>{cargo?.name ?? o.cargo}</strong></span><span>詳細を見る <b>→</b></span></div>
+          <div className="demand-heading"><span>市場需要</span><strong className={o.demand>=70?'demand-high':o.demand<=30?'demand-low':''}>{Math.round(o.demand)} / 100</strong></div>
           <div className="demand-track" role="progressbar" aria-label="届け先の需要" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(o.demand)}><span style={{width:o.demand+'%'}}/></div>
-          <div className="cargo-choice-foot"><span>物資単価</span><b>{money(o.unitPrice)} CR / CP</b></div>
-          <small>信用度から算出した基準 {money(o.baseUnitPrice ?? (50 + game.companyTrust * 3))} CR · 届け先 {formatLocation(o.destination)}</small>
+          <div className="cargo-choice-metrics"><div><span>物資単価</span><b>{money(o.unitPrice)} <small>CR / CP</small></b></div><div><span>推定契約額</span><b>{bestCapacity ? money(estimate)+' CR' : 'ロケット待機なし'}</b></div></div>
+          <small>届け先：{formatLocation(o.destination)} · 基準単価 {money(o.baseUnitPrice ?? (50 + game.companyTrust * 3))} CR</small>
         </button>})}</div>
       </>}
       {contractStep === 'rocket' && (() => {
