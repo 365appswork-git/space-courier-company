@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, setLunarAutoDispatch, simulate, startLunarDelivery } from './game/engine'
-import { clearGameSave, loadGame, saveGame } from './game/storage'
+import { clearGameSave, hasSavedGame, loadGame, markTutorialSeen, saveGame, tutorialWasSeen } from './game/storage'
 import { CARGO, LOCATIONS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
 
@@ -47,20 +47,30 @@ function RocketVisual({ capacity, generation = 1, compact = false }: { capacity:
 }
 
 function ContractScene() {
-  return <div className="contract-scene" aria-label="地球から月へ貨物を運ぶロケットのイラスト">
-    <svg viewBox="0 0 720 210" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-      <defs><radialGradient id="sceneEarth"><stop stopColor="#8fc3c4"/><stop offset="1" stopColor="#315d78"/></radialGradient><radialGradient id="sceneMoon"><stop stopColor="#f0e4c7"/><stop offset="1" stopColor="#8c939b"/></radialGradient></defs>
-      <g fill="#f4d8a4" opacity=".8"><circle cx="108" cy="38" r="2"/><circle cx="238" cy="60" r="1.5"/><circle cx="390" cy="24" r="2"/><circle cx="520" cy="70" r="1.5"/><circle cx="648" cy="34" r="2"/><circle cx="338" cy="172" r="1.5"/></g>
-      <circle cx="38" cy="142" r="105" fill="url(#sceneEarth)"/><path d="M-5 106q35-32 68-9t53 4q-10 34-41 42t-56 30Z" fill="#91b89c" opacity=".8"/><path d="M-18 174q35-25 69-4t68-4" fill="none" stroke="#c7dfd4" strokeWidth="7" opacity=".45"/>
-      <circle cx="650" cy="145" r="76" fill="url(#sceneMoon)"/><g fill="#7d858e" opacity=".24"><circle cx="624" cy="120" r="13"/><circle cx="674" cy="164" r="18"/><circle cx="642" cy="190" r="8"/></g>
-      <path d="M128 95Q350 -5 584 94" fill="none" stroke="#e3c18d" strokeWidth="2" strokeDasharray="5 9" opacity=".75"/>
-      <g transform="translate(330 75) rotate(-8)"><path d="M-40 22-67 8l8 18-8 18 27-12Z" fill="#bd8d55"/><path d="M-28 7Q0-16 33 7v30Q0 58-28 37Z" fill="#dce2df" stroke="#f4d8a4" strokeWidth="2"/><path d="M-4 0Q20 0 33 7L-4 19Z" fill="#e6ad68"/><circle cx="6" cy="24" r="8" fill="#4c657a" stroke="#f5d8a0" strokeWidth="2"/><path d="m-24 34-19 17 25-6m42-11 19 17-25-6" fill="#8798a4" stroke="#dce2df" strokeWidth="2"/><path d="M-40 22-72 12l15 14-15 14 32-10Z" fill="#e9a75c"/><path d="M-40 22-64 16l12 10-12 10 24-7Z" fill="#fff0b8"/></g>
-      <g transform="translate(592 91)" fill="none" stroke="#e7d7b8" strokeWidth="2" opacity=".8"><path d="M0 0v-24m-8 24h16M-5-24h10l-5-8Z"/><path d="M-13-10 0-17l13 7"/></g>
+  return <div className="contract-scene" aria-label="地球から月へ貨物を運ぶ定期輸送ルート">
+    <svg viewBox="0 0 720 210" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="routeEarth" cx="35%" cy="30%"><stop stopColor="#a7d2c7"/><stop offset=".58" stopColor="#54899a"/><stop offset="1" stopColor="#24465f"/></radialGradient>
+        <radialGradient id="routeMoon" cx="35%" cy="28%"><stop stopColor="#f5e8cb"/><stop offset=".7" stopColor="#c4bcae"/><stop offset="1" stopColor="#777f89"/></radialGradient>
+        <linearGradient id="routeRocket" x1="0" x2="1"><stop stopColor="#899ba6"/><stop offset=".5" stopColor="#f6ead3"/><stop offset="1" stopColor="#9baab2"/></linearGradient>
+      </defs>
+      <g fill="#f5d9a6" opacity=".75"><circle cx="108" cy="34" r="1.8"/><circle cx="210" cy="68" r="1.2"/><circle cx="312" cy="27" r="1.5"/><circle cx="452" cy="48" r="1.2"/><circle cx="575" cy="25" r="1.8"/><circle cx="390" cy="178" r="1.2"/><circle cx="690" cy="70" r="1.2"/></g>
+      <path d="M112 112 C240 10 466 10 594 112" fill="none" stroke="#e5bd83" strokeWidth="2" strokeDasharray="3 9" opacity=".9"/>
+      <path d="M112 112 C240 10 466 10 594 112" fill="none" stroke="#e5bd83" strokeWidth="8" opacity=".12"/>
+      <g transform="translate(94 123)"><circle r="69" fill="url(#routeEarth)"/><path d="M-53-27q23-22 42-7l13 14-13 12-4 19-21 13-15-16 5-17Z" fill="#9ebd91"/><path d="M12-56 37-45 48-25 33-12 20-18 8-34Z" fill="#a8c39a"/><path d="M-64 24q31-18 54 2t63-2" fill="none" stroke="#d2e4d7" strokeWidth="5" opacity=".4"/><path d="M-65-13a68 68 0 0 1 130-17" fill="none" stroke="#d8eee1" strokeWidth="3" opacity=".32"/></g>
+      <g transform="translate(625 123)"><circle r="51" fill="url(#routeMoon)"/><g fill="#858b91" opacity=".28"><circle cx="-17" cy="-16" r="10"/><circle cx="19" cy="10" r="14"/><circle cx="-6" cy="29" r="6"/><circle cx="28" cy="-27" r="5"/></g><path d="M-44-19a51 51 0 0 1 86-18" fill="none" stroke="#fff5dc" strokeWidth="3" opacity=".5"/></g>
+      <g transform="translate(360 67) rotate(10)">
+        <path d="M-28 4-47-13-42 8-50 24-26 17M28 4 47-13 42 8 50 24 26 17" fill="#718797" stroke="#d7e0df" strokeWidth="2"/>
+        <path d="M0-32C-16-16-19 4-15 26Q0 36 15 26C19 4 16-16 0-32Z" fill="url(#routeRocket)" stroke="#fff0d5" strokeWidth="2"/>
+        <path d="M0-31Q-12-12-8-2H8Q12-12 0-31Z" fill="#d9a56a"/><circle cy="10" r="8" fill="#34556b" stroke="#f4d9a9" strokeWidth="2"/>
+        <path d="M-10 27Q0 42 10 27L6 45Q0 52-6 45Z" fill="#e6a45f"/><path d="M-4 34 0 49 4 34" fill="#fff0b8"/>
+      </g>
+      <g fill="#d7e0e7" fontFamily="sans-serif" fontSize="11" letterSpacing="1.6"><text x="94" y="204" textAnchor="middle">EARTH PORT</text><text x="625" y="190" textAnchor="middle">SELENE BASE</text></g>
+      <g fill="#f1d19c"><circle cx="216" cy="60" r="3"/><circle cx="504" cy="61" r="3"/></g>
     </svg>
-    <div className="contract-scene-caption"><span>EARTH FREIGHT PORT</span><b>定期輸送ルート</b><span>SELENE CENTRAL</span></div>
+    <div className="contract-scene-caption"><span>EARTH FREIGHT PORT</span><b>地球 ⇄ 月面・定期輸送ルート</b><span>SELENE CENTRAL</span></div>
   </div>
 }
-
 function RocketFlight({ voyage }: { voyage: Voyage }) {
   const seconds = remaining(voyage.arrivesAt)
   const total = Math.max(1, voyage.offer.durationSeconds)
@@ -111,6 +121,7 @@ function VoyageOutcome({ voyage }: { voyage: Voyage }) {
 
 export default function App() {
   const [game, setGame] = useState<GameState>(() => loadGame())
+  const [tutorialStep, setTutorialStep] = useState<number>(() => !hasSavedGame() && !tutorialWasSeen() ? 0 : -1)
   const [tab, setTab] = useState<Tab>('contracts')
   const [market, setMarket] = useState<LocationId>('earth_freight_port')
   const [contractSort, setContractSort] = useState<'reward' | 'demand' | 'unitPrice'>('reward')
@@ -121,6 +132,7 @@ export default function App() {
   const [notice, setNotice] = useState('最初の便は成功が保証されています。')
   useEffect(() => { const timer = window.setInterval(() => setGame(g => simulate(g)), 1000); return () => window.clearInterval(timer) }, [])
   useEffect(() => { saveGame(game) }, [game])
+  useEffect(() => { if (tutorialStep === 3 && game.hasCompletedFirstVoyage) setTutorialStep(4) }, [game.hasCompletedFirstVoyage, tutorialStep])
   const activeVoyages = game.voyages.filter(v => !v.resolved)
   const activeLunar = game.lunarDelivery && !game.lunarDelivery.resolved ? game.lunarDelivery : null
   const readyRockets = game.rockets.filter(r => r.status === 'idle')
@@ -128,10 +140,12 @@ export default function App() {
   const latestOutcome = [...game.voyages].filter(v => v.resolved).sort((a, b) => b.arrivesAt - a.arrivesAt)[0]
   const offers = useMemo(() => game.contractOffers.filter(o => o.origin === market), [game.contractOffers, market])
   const act = (next: GameState, message: string) => { setGame(simulate(next)); setNotice(message) }
+  const finishTutorial = () => { markTutorialSeen(); setTutorialStep(-1) }
   const launch = (offerId: string, rocketId: string) => {
     const offer = game.contractOffers.find(item => item.id === offerId)
     const nextRocket = offer && game.rockets.find(rocket => rocket.id !== rocketId && rocket.status === 'idle' && rocket.locationId === offer.origin)
     act(launchContract(game, offerId, rocketId), '契約を受注し、ロケットが出発しました。')
+    if (tutorialStep === 2) setTutorialStep(3)
     // Keep the cargo selection so a fleet can dispatch the same material in sequence.
     setContractStep('rocket')
     setSelectedRocketId(nextRocket?.id ?? null)
@@ -175,20 +189,30 @@ export default function App() {
       <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
     </nav>
     <p className="notice" role="status">{notice}</p>
+    {tutorialStep >= 0 && <aside className="tutorial-guide" aria-live="polite">
+      <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 4)} / 4</span></div>
+      <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 4) * 25) + '%'}}/></div>
+      {tutorialStep === 0 && <><h3>宇宙運送会社へようこそ！</h3><p>あなたは地球と月を結ぶ、新しい運送会社の社長です。まずは最初の輸送ミッションに挑戦しましょう。</p><button onClick={()=>setTutorialStep(1)}>案内を始める →</button></>}
+      {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。最初は「生活物資」を選ぶのがおすすめです。カードを押して次へ進みましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量が大きいほど契約額も増えますが、運航費も確認しましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 3 && <><h3>3. いよいよ打ち上げ！</h3><p>出発ボタンを押すとロケットが航行を開始します。最初の便は成功が保証されています。下の「現在の運航状況」で到着までの様子を見守りましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>案内を閉じる</button></>}
+      {tutorialStep === 4 && <><h3>初ミッション達成！</h3><p>おめでとうございます。配達が完了しました。報酬と会社の信用を獲得しています。次はロケットを増やしたり、月面小口配送を活用したりして会社を成長させましょう。</p><button onClick={finishTutorial}>ゲームを始める ✦</button></>}
+      {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
+    </aside>}
 
     {latestOutcome && <VoyageOutcome key={latestOutcome.id} voyage={latestOutcome}/>}
 
 
 
     {tab === 'contracts' && <section className="content-panel contract-wizard">
-      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>輸送ミッションを選ぶ</h3></div><span className="contract-count">{offers.length}件の契約</span></div>
+      <div className="section-heading"><div><p className="eyebrow">ROCKET CONTRACTS</p><h3>輸送ミッションを選ぶ</h3></div></div>
       <ContractScene />
       <div className="market-switch"><button className={market === 'earth_freight_port' ? 'active' : ''} onClick={() => changeMarket('earth_freight_port')}>地球側から出発</button><button className={market === 'selene_central' ? 'active' : ''} onClick={() => changeMarket('selene_central')}>月側から出発</button></div>
       <div className="wizard-progress"><div className={contractStep === 'cargo' ? 'current' : 'done'}><b>1</b><span>物資を選ぶ</span></div><i/><div className={contractStep === 'rocket' ? 'current' : ''}><b>2</b><span>ロケットを選ぶ</span></div></div>
       {contractStep === 'cargo' && <>
         <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>物資カードを比較して、報酬と市場需要のバランスがよい契約を選びましょう。</p></div>
         <div className="contract-list-toolbar"><span>{market === 'earth_freight_port' ? '地球発の輸送契約' : '月面発の輸送契約'}</span><label>並び替え<select value={contractSort} onChange={e=>setContractSort(e.target.value as typeof contractSort)}><option value="reward">推定報酬順</option><option value="demand">需要が高い順</option><option value="unitPrice">単価が高い順</option></select></label></div>
-        <div className="cargo-choice-list">{[...offers].sort((a,b)=>contractSort==='demand'?b.demand-a.demand:contractSort==='unitPrice'?b.unitPrice-a.unitPrice:(b.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===b.origin).map(r=>r.capacityCP)))-(a.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===a.origin).map(r=>r.capacityCP)))).map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); const bestCapacity=Math.max(0,...readyRockets.filter(r=>r.locationId===o.origin).map(r=>r.capacityCP)); const estimate=o.unitPrice*bestCapacity; return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket')}}>
+        <div className="cargo-choice-list">{[...offers].sort((a,b)=>contractSort==='demand'?b.demand-a.demand:contractSort==='unitPrice'?b.unitPrice-a.unitPrice:(b.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===b.origin).map(r=>r.capacityCP)))-(a.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===a.origin).map(r=>r.capacityCP)))).map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); const bestCapacity=Math.max(0,...readyRockets.filter(r=>r.locationId===o.origin).map(r=>r.capacityCP)); const estimate=o.unitPrice*bestCapacity; return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket');if(tutorialStep===1)setTutorialStep(2)}}>
           <div className="cargo-choice-head"><span className="cargo-title"><CargoMark cargoId={o.cargo}/><strong>{cargo?.name ?? o.cargo}</strong></span><span>詳細を見る <b>→</b></span></div>
           <div className="demand-heading"><span>市場需要</span><strong className={o.demand>=70?'demand-high':o.demand<=30?'demand-low':''}>{Math.round(o.demand)} / 100</strong></div>
           <div className="demand-track" role="progressbar" aria-label="届け先の需要" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(o.demand)}><span style={{width:o.demand+'%'}}/></div>
