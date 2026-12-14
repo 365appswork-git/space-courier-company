@@ -280,3 +280,27 @@ footer span { float: right; }
 .cargo-choice-metrics small{font-size:10px;color:#c5b18e}
 .cargo-choice>small{display:block;margin-top:9px;color:#9eacbd;font-size:10px}
 @media(max-width:460px){.contract-scene{height:140px}.contract-list-toolbar{align-items:flex-start;flex-direction:column}.contract-list-toolbar label{width:100%;justify-content:space-between}.contract-list-toolbar select{max-width:none;flex:1}.cargo-choice{padding:13px}.cargo-mark{width:39px;height:39px;flex-basis:39px}.cargo-title strong{font-size:14px}}
+
+
+/* Illustrated rocket cards */
+.rocket-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 88px;min-height:118px;padding:5px 8px;border:1px solid #788da455;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#314a62,#101d2d 76%);color:#e9d2aa}
+.rocket-visual svg{display:block;width:70px;height:91px;overflow:visible;filter:drop-shadow(0 3px 4px #0006)}
+.rocket-visual>span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#e8c58f}
+.rocket-visual.compact{flex-basis:72px;min-height:91px}
+.rocket-visual.compact svg{width:54px;height:67px}
+.rocket-visual.compact>span{font-size:9px}
+.rocket-choice-visual-row{display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.rocket-choice-top{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px}
+.rocket-choice-top strong{font-size:16px}
+.rocket-choice-top span{color:#f0d29a;font-size:12px}
+.rocket-choice-top small{color:#aebccc;font-size:10px}
+.rocket-select-card .rocket-choice-values{margin:0;padding:11px 0 2px;border-top:1px solid #65738a55}
+.rocket-market-heading{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rocket-market-heading>div:last-child{flex:1;min-width:0}
+.rocket-market-heading .offer-top{align-items:flex-start;flex-direction:column;gap:7px}
+.rocket-market-heading .small-muted{margin:6px 0 0}
+.fleet-card-heading{display:flex;align-items:center;gap:12px}
+.fleet-card-heading .rocket-visual{flex-basis:64px;min-height:84px}
+.fleet-card-heading .offer-top{flex:1;min-width:0;margin:0}
+.fleet-card-heading .offer-top strong{font-size:15px}
+@media(max-width:420px){.rocket-visual{flex-basis:76px;min-height:106px}.rocket-visual svg{width:62px;height:80px}.rocket-choice-visual-row{gap:10px}.rocket-market-heading{gap:10px}.rocket-market-heading .rocket-visual{flex-basis:70px}.fleet-card-heading .rocket-visual{flex-basis:58px;min-height:78px}}
