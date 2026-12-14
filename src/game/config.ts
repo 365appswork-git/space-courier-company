@@ -1,9 +1,6 @@
-import type { LocationId, RocketModel } from './types'
+import type { LocationId } from './types'
 export const LOCATIONS: Record<LocationId, string> = { earth_freight_port: '地球側貨物港', selene_central: 'セレネ中央基地' }
 export const ROCKET_PRICE = 1800
-export const INITIAL_ROCKET_MARKET: RocketModel[] = [
-  { id: 'standard_comet', name: 'コメット級', generation: 0, price: 1800, capacityCP: 8, failureProbability: .08, travelSeconds: 180, trustRequired: 0, operatingCostBase: 110, description: '扱いやすい世代0の標準輸送機。' },
-]
 export const LUNAR_REFRESH_MS = 60 * 60 * 1000
 export const CONTRACT_REFRESH_MS = 15 * 60 * 1000
 export const CARGO = [
