@@ -15,7 +15,6 @@ export const cargoUnitPrice = (base: number, demand: number) => Math.round(base 
 const rocketTrustRequirement = (generation: number) => generation <= 0 ? 0 : Math.round(6 * Math.pow(generation, 2))
 const markets = (): CargoMarketState[] => (['selene_central','earth_freight_port'] as LocationId[]).flatMap(locationId => CARGO.map(c => ({ locationId, cargo: c.id, demand: locationId === 'selene_central' ? (c.demand === 'high' ? 75 : c.demand === 'low' ? 25 : 50) : 50, updatedAt: Date.now() })))
 const makeRocket = (): Rocket => ({ id: id(), name: 'コメット 01', model: 'old_comet', modelGeneration: 0, purchasePrice: 0, operatingCostBase: 90, locationId: 'earth_freight_port', capacityCP: 6, failureProbability: .18, travelSeconds: 180, status: 'idle' })
-const trustTier = (trust: number) => Math.floor(Math.max(0, trust) / 3)
 const nameA = ['オリオン','ペガサス','ノヴァ','ミネルヴァ','カシオペア','アルタイル','ヘリオス','アーク','ルミナ','ポラリス','セレス','アステリア']
 const nameB = ['ランナー','キャリア','ホッパー','トランスポーター','フレイター','エクスプレス','ワゴン','クルーザー']
 const pick = <T,>(items:T[]) => items[Math.floor(Math.random()*items.length)]
