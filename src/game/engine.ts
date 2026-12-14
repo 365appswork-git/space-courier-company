@@ -76,6 +76,7 @@ export function createNewGame(): GameState {
   const state: GameState = { credits: 100000, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [], unlockedRocketGeneration: -1, rocketMarketVersion: 2, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
   state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
   state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
+  ensureRocketGenerations(state)
   return state
 }
 const oldestIndex = <T extends {generatedAt:number}>(items:T[]) => items.reduce((oldest,item,i,all) => item.generatedAt < all[oldest].generatedAt ? i : oldest,0)
