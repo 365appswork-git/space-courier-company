@@ -23,6 +23,29 @@ function CargoMark({ cargoId }: { cargoId: string }) {
   </svg>
 }
 
+
+function RocketVisual({ capacity, generation = 1, compact = false }: { capacity: number; generation?: number; compact?: boolean }) {
+  const scale = Math.max(0, Math.min(1, (capacity - 6) / 30))
+  const body = 25 + scale * 5
+  return <div className={compact ? "rocket-visual compact" : "rocket-visual"} aria-hidden="true">
+    <svg viewBox="0 0 120 150" role="presentation">
+      <defs><linearGradient id="rocketHull" x1="0" x2="1"><stop stopColor="#8799a7"/><stop offset=".48" stopColor="#f0e7d5"/><stop offset="1" stopColor="#9aa9b4"/></linearGradient><linearGradient id="rocketFlame" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#fff0b2"/><stop offset="1" stopColor="#d8874d" stopOpacity=".12"/></linearGradient></defs>
+      <ellipse cx="60" cy="135" rx="30" ry="5" fill="#080f1a" opacity=".38"/>
+      <path d="M60 8 C48 22 43 36 43 59 L43 105 Q60 116 77 105 L77 59 C77 36 72 22 60 8Z" fill="url(#rocketHull)" stroke="#f4d7a5" strokeWidth="1.5"/>
+      <path d="M60 9 C52 23 53 37 53 48 L67 48 C67 37 68 23 60 9Z" fill="#d8a66d"/>
+      <path d="M43 66 25 91 43 87M77 66 95 91 77 87" fill="#8b9ba7" stroke="#e6d7bd" strokeWidth="2"/>
+      <path d="M43 91 34 113 48 107M77 91 86 113 72 107" fill="#bd8d55"/>
+      <path d="M51 105 Q60 119 69 105 L65 137 Q60 145 55 137Z" fill="url(#rocketFlame)"/>
+      <circle cx="60" cy="63" r={body/2.4} fill="#29465c" stroke="#f0d29a" strokeWidth="3"/>
+      <circle cx="60" cy="63" r={body/3.6} fill="#7ca8b5"/>
+      <path d="M46 84h28M48 96h24" stroke="#6c7f8e" strokeWidth="2"/>
+      {Array.from({length:Math.min(5,Math.max(1,generation))}).map((_,i)=><path key={i} d={`M48 ${28+i*5}h24`} stroke="#6b7885" strokeWidth="1.2" opacity=".75"/>)}
+      <path d="M17 35l5 0m-2.5-2.5v5M96 28l5 0m-2.5-2.5v5" stroke="#e9c78e" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>
+    <span>{capacity} CP</span>
+  </div>
+}
+
 function ContractScene() {
   return <div className="contract-scene" aria-label="地球から月へ貨物を運ぶロケットのイラスト">
     <svg viewBox="0 0 720 210" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
@@ -179,7 +202,7 @@ export default function App() {
           <div className="selected-cargo-summary"><span>選択中の物資</span><strong>{cargo?.name ?? offer.cargo}</strong><div>届け先需要 {Math.round(offer.demand)}/100 · 単価 {money(offer.unitPrice)} CR / CP</div></div>
           <div className="wizard-intro"><strong>使用するロケットを選択してください</strong><p>積載量がそのまま輸送量になります。契約金額と運航費を確認して選びましょう。</p></div>
           {candidates.length ? <div className="rocket-choice-list">{candidates.map(r=>{const amount=offer.unitPrice*r.capacityCP,fee=operatingCost(r,r.capacityCP);return <button className={selectedRocketId===r.id?'rocket-select-card chosen':'rocket-select-card'} key={r.id} aria-pressed={selectedRocketId===r.id} onClick={()=>setSelectedRocketId(r.id)}>
-            <div className="rocket-choice-top"><strong>{r.name}</strong><span>{r.capacityCP} CP積載</span></div>
+            <div className="rocket-choice-visual-row"><RocketVisual capacity={r.capacityCP} generation={r.generation ?? 1}/><div className="rocket-choice-top"><strong>{r.name}</strong><span>{r.capacityCP} CP積載</span><small>今回の契約に使える機体</small></div></div>
             <div className="rocket-choice-values"><div><span>契約総額</span><b>{money(amount)} CR</b></div><div><span>運航費</span><b>{money(fee)} CR</b></div><div><span>事故率</span><b>{Math.round(r.failureProbability*100)}%</b></div><div><span>片道時間</span><b>{r.travelSeconds}秒</b></div></div>
             <span className="rocket-card-select">{selectedRocketId===r.id?'✓ 選択中':'このロケットを選ぶ'}</span>
           </button>})}</div> : <div className="empty-choice"><strong>この拠点に待機中のロケットがありません</strong><p>別の拠点に切り替えるか、ロケット購入画面で機体を用意してください。</p></div>}
@@ -188,9 +211,9 @@ export default function App() {
       })()}
     </section>}
     {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理・購入</h3></div></div>
-      {game.rockets.map(r => <article className="offer-card" key={r.id}><div className="offer-top"><strong>🚀 {r.name}</strong><span className="pill">{r.status === 'idle' ? '待機中' : '運航中'}</span></div><p className="route">{formatLocation(r.locationId)}</p><p className="small-muted">積載上限 {r.capacityCP} CP · 通常失敗率 {Math.round(r.failureProbability * 100)}% · 片道 {r.travelSeconds}秒</p><div className="rocket-sale-row"><div><span>売却価格</span><strong>{money(rocketSalePrice(r))} CR</strong><small>積載量 {r.capacityCP} CP × 100 CR</small></div><button className="secondary-button" disabled={r.status !== 'idle'} onClick={()=>sell(r.id)}>{r.status === 'idle' ? 'このロケットを売却' : '航行終了後に売却可能'}</button></div></article>)}
+      {game.rockets.map(r => <article className="offer-card" key={r.id}><div className="fleet-card-heading"><RocketVisual capacity={r.capacityCP} compact/><div className="offer-top"><strong>{r.name}</strong><span className="pill">{r.status === 'idle' ? '待機中' : '運航中'}</span></div></div><p className="route">{formatLocation(r.locationId)}</p><p className="small-muted">積載上限 {r.capacityCP} CP · 通常失敗率 {Math.round(r.failureProbability * 100)}% · 片道 {r.travelSeconds}秒</p><div className="rocket-sale-row"><div><span>売却価格</span><strong>{money(rocketSalePrice(r))} CR</strong><small>積載量 {r.capacityCP} CP × 100 CR</small></div><button className="secondary-button" disabled={r.status !== 'idle'} onClick={()=>sell(r.id)}>{r.status === 'idle' ? 'このロケットを売却' : '航行終了後に売却可能'}</button></div></article>)}
       <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると上位世代が解放されます。購入条件は世代ごとに段階的に上がります。</p>
-      {game.rocketMarket.map(model => <article className="offer-card" key={model.id}><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
+      {game.rocketMarket.map(model => <article className="offer-card" key={model.id}><div className="rocket-market-heading"><RocketVisual capacity={model.capacityCP} generation={model.generation}/><div><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p></div></div><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
       <section className="offer-card" aria-label="デバッグ機能"><div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
     </section>}
 
