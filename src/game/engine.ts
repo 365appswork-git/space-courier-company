@@ -1,5 +1,5 @@
 import type { CargoMarketState, ContractOffer, GameState, LocationId, LunarOffer, Rocket, RocketModel } from './types'
-import { CARGO, CONTRACT_REFRESH_MS, INITIAL_ROCKET_MARKET, LUNAR_REFRESH_MS, LUNAR_ROUTES } from './config'
+import { CARGO, CONTRACT_REFRESH_MS, LUNAR_REFRESH_MS, LUNAR_ROUTES } from './config'
 
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
@@ -36,10 +36,14 @@ function generateRocketGeneration(generation:number):RocketModel[] {
   })
 }
 function ensureRocketGenerations(state:GameState) {
-  if(!Array.isArray(state.rocketMarket)) state.rocketMarket=[...INITIAL_ROCKET_MARKET]
-  if(typeof state.unlockedRocketGeneration!=='number') state.unlockedRocketGeneration=0
-  // 購入条件を満たす世代だけを、その解放時点で初めて生成する。
-  state.rocketMarket = state.rocketMarket.map(model => ({ ...model, trustRequired: rocketTrustRequirement(model.generation) }))
+  // 市場データ形式の更新時は古い固定・生成済みモデルを破棄し、所有ロケットは維持する。
+  if(state.rocketMarketVersion!==2 || !Array.isArray(state.rocketMarket)) {
+    state.rocketMarket=[]
+    state.unlockedRocketGeneration=-1
+    state.rocketMarketVersion=2
+  }
+  if(typeof state.unlockedRocketGeneration!=='number') state.unlockedRocketGeneration=-1
+  // 購入資格を得た世代だけを初回生成。生成済み世代は保存して再抽選しない。
   while(rocketTrustRequirement(state.unlockedRocketGeneration+1)<=state.companyTrust) {
     const generation=state.unlockedRocketGeneration+1
     state.rocketMarket.push(...generateRocketGeneration(generation))
@@ -69,7 +73,7 @@ const makeLunarOffer = (state: GameState, recovery: boolean, _guaranteed = false
 }
 export function createNewGame(): GameState {
   const now = Date.now()
-  const state: GameState = { credits: 100000, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [...INITIAL_ROCKET_MARKET], unlockedRocketGeneration: 0, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
+  const state: GameState = { credits: 100000, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [], unlockedRocketGeneration: -1, rocketMarketVersion: 2, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
   state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
   state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
   return state
