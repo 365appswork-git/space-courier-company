@@ -421,3 +421,19 @@ footer span { float: right; }
   .fleet-sale-button { padding: 5px 7px; font-size: 9px; }
 }
 
+
+.contract-count{display:none}
+.contract-scene{height:184px;margin:14px 0 18px;border:1px solid #71889b88;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#314c68 0%,#1a2d45 56%,#101d30 100%);box-shadow:inset 0 0 34px #07111f99,0 8px 22px #050d1880}
+.contract-scene>svg{width:100%;height:100%;padding:3px 8px 14px;filter:drop-shadow(0 3px 5px #07111f55)}
+.contract-scene-caption{bottom:8px;left:14px;right:14px;align-items:center;color:#c2d0da;font-size:8px;letter-spacing:.1em}
+.contract-scene-caption b{font-size:10px;letter-spacing:.04em;color:#f2d4a2}
+.tutorial-guide{position:relative;margin:14px 0;padding:18px 20px 16px;border:1px solid #d6b17c;border-radius:15px;background:linear-gradient(145deg,#2b4057,#182a40);box-shadow:0 10px 28px #050d1880;color:#f4f0e6}
+.tutorial-guide-top{display:flex;justify-content:space-between;gap:12px;color:#e6c38e;font-size:10px;font-weight:800;letter-spacing:.12em}
+.tutorial-guide-progress{height:4px;margin:10px 0 13px;border-radius:99px;background:#66778a88;overflow:hidden}
+.tutorial-guide-progress i{display:block;height:100%;border-radius:inherit;background:#e7bd7e;transition:width .25s ease}
+.tutorial-guide h3{margin:0 0 7px;color:#f4d6a5;font-size:18px}
+.tutorial-guide p{margin:0 0 13px;color:#d0d9e1;font-size:13px;line-height:1.75}
+.tutorial-guide>button:not(.tutorial-close){min-height:39px;padding:8px 15px;border:1px solid #e5c18b;border-radius:9px;background:#d9b27a;color:#18283b;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.tutorial-guide>button.tutorial-skip{margin-left:8px;border-color:#8c9bad;background:#263a50;color:#d8e0e7}
+.tutorial-guide .tutorial-close{position:absolute;top:11px;right:12px;width:26px;height:26px;border:0;background:transparent;color:#c4cfda;font-size:21px;cursor:pointer}
+@media(max-width:460px){.contract-scene{height:148px}.contract-scene-caption{font-size:6px}.contract-scene-caption b{font-size:8px}.tutorial-guide{padding:15px}.tutorial-guide h3{font-size:16px}.tutorial-guide p{font-size:12px}}
