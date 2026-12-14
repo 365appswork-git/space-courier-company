@@ -304,3 +304,120 @@ footer span { float: right; }
 .fleet-card-heading .offer-top{flex:1;min-width:0;margin:0}
 .fleet-card-heading .offer-top strong{font-size:15px}
 @media(max-width:420px){.rocket-visual{flex-basis:76px;min-height:106px}.rocket-visual svg{width:62px;height:80px}.rocket-choice-visual-row{gap:10px}.rocket-market-heading{gap:10px}.rocket-market-heading .rocket-visual{flex-basis:70px}.fleet-card-heading .rocket-visual{flex-basis:58px;min-height:78px}}
+
+/* Compact fleet dispatch: keep the selected ship and launch control in reach. */
+.tabs {
+  position: sticky;
+  top: max(0px, env(safe-area-inset-top));
+  z-index: 10;
+  padding: 6px 0;
+  background: linear-gradient(180deg, #101d2ff5 75%, #101d2f00);
+  backdrop-filter: blur(12px);
+}
+.rocket-choice-list {
+  display: grid;
+  gap: 7px;
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 3px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #8e795d #17263b;
+}
+.rocket-choice-list.has-selection { padding-bottom: 132px; }
+.rocket-select-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 76px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: #111f31;
+}
+.rocket-select-card.chosen {
+  border: 2px solid #d5ad74;
+  padding: 7px 10px;
+  background: #24364b;
+}
+.rocket-choice-visual { flex: 0 0 49px; }
+.rocket-choice-visual .rocket-visual.compact {
+  min-height: 60px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+}
+.rocket-choice-visual .rocket-visual.compact svg { width: 36px; height: 46px; }
+.rocket-choice-visual .rocket-visual.compact > span { font-size: 8px; }
+.rocket-choice-details { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.rocket-choice-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rocket-choice-name strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.rocket-choice-name > b { flex: 0 0 auto; color: #f0d29a; font-size: 11px; }
+.rocket-choice-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
+.rocket-choice-values > span { display: grid; gap: 2px; color: #9eacbd; font-size: 9px; }
+.rocket-choice-values b { overflow: hidden; color: #e9d6b7; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rocket-select-card .rocket-card-select { margin: 0; color: #d7c5a8; font-size: 10px; white-space: nowrap; }
+.rocket-select-card.chosen .rocket-card-select { color: #f4d6a5; }
+.launch-confirm {
+  position: fixed;
+  z-index: 20;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(736px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 12px 14px;
+  border: 1px solid #d5ad74;
+  border-radius: 14px;
+  background: #17283df5;
+  box-shadow: 0 12px 38px #0009;
+  backdrop-filter: blur(14px);
+}
+.launch-confirm-copy { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.launch-confirm-copy strong { overflow: hidden; color: #f4d6a5; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.launch-confirm-copy span { color: #c4cfda; font-size: 10px; line-height: 1.45; }
+.launch-confirm .launch-button { flex: 0 0 auto; width: auto; min-height: 46px; margin: 0; padding: 9px 16px; font-size: 13px; }
+.fleet-location-filter { display: flex; gap: 7px; margin: 12px 0; }
+.fleet-location-filter button { flex: 1; min-height: 39px; border: 1px solid #65738a88; border-radius: 10px; background: #17263b; color: #c7d1dc; cursor: pointer; font: inherit; font-size: 12px; }
+.fleet-location-filter button.active { border-color: #d5ad74; background: #26364b; color: #f4d6a7; }
+.fleet-list { display: grid; gap: 7px; margin: 10px 0 22px; }
+.fleet-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border: 1px solid #64748b66; border-radius: 12px; background: #101e30; }
+.fleet-row > .rocket-visual.compact { flex: 0 0 42px; min-height: 54px; padding: 0; border: 0; background: transparent; }
+.fleet-row > .rocket-visual.compact svg { width: 32px; height: 40px; }
+.fleet-row > .rocket-visual.compact > span { font-size: 7px; }
+.fleet-row-main { flex: 1; min-width: 0; }
+.fleet-row-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fleet-row-heading > strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.fleet-status { flex: 0 0 auto; padding: 3px 7px; border-radius: 99px; font-size: 9px; }
+.fleet-status.ready { background: #34513e; color: #b7dbb9; }
+.fleet-status.in-flight { background: #55452e; color: #f0d29a; }
+.fleet-row-location { display: block; margin-top: 2px; color: #aebccc; font-size: 10px; }
+.fleet-row-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; color: #c4cfda; font-size: 9px; }
+.fleet-row-stats b { color: #f0d29a; }
+.fleet-sale-button { flex: 0 0 auto; min-height: 36px; padding: 6px 9px; border: 1px solid #9cabbc66; border-radius: 9px; background: #26384e; color: #e7edf2; cursor: pointer; font: inherit; font-size: 10px; }
+.fleet-sale-button:disabled { opacity: .4; cursor: not-allowed; }
+.fleet-location-filter button:focus-visible,.fleet-sale-button:focus-visible,.launch-button:focus-visible { outline: 3px solid #e6bd7f; outline-offset: 2px; }
+@media(max-width: 560px) {
+  .tabs { gap: 5px; }
+  .tabs button { min-height: 42px; padding: 8px 3px; font-size: 12px; }
+  .rocket-choice-list { max-height: 42vh; }
+  .rocket-choice-list.has-selection { padding-bottom: 126px; }
+  .rocket-select-card { gap: 7px; min-height: 70px; padding: 7px; }
+  .rocket-select-card.chosen { padding: 6px; }
+  .rocket-choice-visual { flex-basis: 39px; }
+  .rocket-choice-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+  .rocket-choice-values > span { display: inline; font-size: 9px; white-space: nowrap; }
+  .rocket-choice-values b { margin-left: 3px; font-size: 9px; }
+  .rocket-select-card .rocket-card-select { font-size: 9px; }
+  .launch-confirm { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 12px; }
+  .launch-confirm-copy { gap: 3px; }
+  .launch-confirm-copy strong { font-size: 12px; }
+  .launch-confirm-copy span { font-size: 9px; }
+  .launch-confirm .launch-button { width: 100%; min-height: 42px; }
+  .fleet-row { gap: 7px; padding: 7px; }
+  .fleet-row-stats { gap: 3px 7px; font-size: 8px; }
+  .fleet-sale-button { padding: 5px 7px; font-size: 9px; }
+}
+
