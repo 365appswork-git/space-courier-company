@@ -146,6 +146,7 @@ export default function App() {
     const nextRocket = offer && game.rockets.find(rocket => rocket.id !== rocketId && rocket.status === 'idle' && rocket.locationId === offer.origin)
     act(launchContract(game, offerId, rocketId), '契約を受注し、ロケットが出発しました。')
     if (tutorialStep === 2) setTutorialStep(3)
+    if (tutorialStep === 3) { finishTutorial(); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
     // Keep the cargo selection so a fleet can dispatch the same material in sequence.
     setContractStep('rocket')
     setSelectedRocketId(nextRocket?.id ?? null)
@@ -191,12 +192,12 @@ export default function App() {
     </nav>
     <p className="notice" role="status">{notice}</p>
     {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
-    {tutorialStep >= 0 && <aside className="tutorial-guide" aria-live="polite">
+    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep===3 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
       <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 4)} / 4</span></div>
       <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 4) * 25) + '%'}}/></div>
       {tutorialStep === 0 && <><h3>宇宙運送会社へようこそ！</h3><p>あなたは地球と月を結ぶ、新しい運送会社の社長です。まずは最初の輸送ミッションに挑戦しましょう。</p><button onClick={()=>setTutorialStep(1)}>案内を始める →</button></>}
-      {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。最初は「生活物資」を選ぶのがおすすめです。カードを押して次へ進みましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量が大きいほど契約額も増えますが、運航費も確認しましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。需要が高いものを選びましょう。最初は「生活物資」を選ぶのがおすすめです。カードを押して次へ進みましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量が大きいほど契約額も増えますが、事故率や運航費も確認しましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 3 && <><h3>3. いよいよ打ち上げ！</h3><p>出発ボタンを押すとロケットが航行を開始します。最初の便は成功が保証されています。下の「現在の運航状況」で到着までの様子を見守りましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>案内を閉じる</button></>}
       {tutorialStep === 4 && <><h3>初ミッション達成！</h3><p>おめでとうございます。配達が完了しました。報酬と会社の信用を獲得しています。次はロケットを増やしたり、月面小口配送を活用したりして会社を成長させましょう。</p><button onClick={finishTutorial}>ゲームを始める ✦</button></>}
       {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
