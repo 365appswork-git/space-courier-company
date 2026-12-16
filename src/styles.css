@@ -453,3 +453,8 @@ footer span { float: right; }
 /* Keep the final tutorial instruction clear of the launch control. */
 .tutorial-guide-launch{top:max(10px,env(safe-area-inset-top));bottom:auto;max-height:30dvh;overflow-y:auto}
 @media(max-width:560px){.tutorial-guide-launch{top:max(8px,env(safe-area-inset-top));max-height:27dvh;padding:12px}.tutorial-guide-launch p{margin:7px 0}}
+
+
+/* Make the active tutorial target unmistakable. */
+.guided-target{z-index:75!important;box-shadow:0 0 0 3px #ffe2a6,0 0 18px 7px #ffc66dcc,0 0 38px 14px #f0a94d88!important;animation:guided-pulse-strong .72s ease-in-out infinite alternate!important}
+@keyframes guided-pulse-strong{from{outline:0 solid #ffe2a688;filter:brightness(1.08) saturate(1.05)}to{outline:6px solid #ffe2a600;filter:brightness(1.55) saturate(1.35);box-shadow:0 0 0 4px #ffe2a6,0 0 26px 12px #ffc66dee,0 0 48px 18px #f0a94dbb}}
