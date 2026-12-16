@@ -449,3 +449,7 @@ footer span { float: right; }
 .contract-modal .launch-confirm{position:sticky;z-index:3;right:auto;bottom:0;left:auto;width:100%;margin-top:16px}
 .contract-modal .rocket-choice-list{max-height:34vh}
 @media(max-width:560px){.tutorial-guide{bottom:max(10px,env(safe-area-inset-bottom));padding:15px}.contract-modal{padding:14px}.contract-modal .rocket-choice-list{max-height:31vh}}
+
+/* Keep the final tutorial instruction clear of the launch control. */
+.tutorial-guide-launch{top:max(10px,env(safe-area-inset-top));bottom:auto;max-height:30dvh;overflow-y:auto}
+@media(max-width:560px){.tutorial-guide-launch{top:max(8px,env(safe-area-inset-top));max-height:27dvh;padding:12px}.tutorial-guide-launch p{margin:7px 0}}
