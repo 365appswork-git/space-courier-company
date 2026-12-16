@@ -158,6 +158,7 @@ export default function App() {
   const resetSaveForDebug = () => {
     if (!window.confirm('保存データを削除して、最初からやり直します。資金・ロケット・信用・契約・進行状況はすべて初期化されます。よろしいですか？')) return
     clearGameSave()
+    setTutorialStep(0)
     setGame(createNewGame())
     setMarket('earth_freight_port')
     setContractStep('cargo')
