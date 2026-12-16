@@ -145,11 +145,19 @@ export default function App() {
     const offer = game.contractOffers.find(item => item.id === offerId)
     const nextRocket = offer && game.rockets.find(rocket => rocket.id !== rocketId && rocket.status === 'idle' && rocket.locationId === offer.origin)
     act(launchContract(game, offerId, rocketId), '契約を受注し、ロケットが出発しました。')
-    if (tutorialStep === 2) setTutorialStep(3)
-    if (tutorialStep === 3) { finishTutorial(); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
-    // Keep the cargo selection so a fleet can dispatch the same material in sequence.
-    setContractStep('rocket')
-    setSelectedRocketId(nextRocket?.id ?? null)
+    if (tutorialStep === 2) {
+      setTutorialStep(3)
+      // Keep the selected rocket in the guide so the launch action remains visible.
+    } else if (tutorialStep === 3) {
+      finishTutorial()
+      setContractStep('cargo')
+      setSelectedOfferId(null)
+      setSelectedRocketId(null)
+    } else {
+      // Keep the cargo selection so a fleet can dispatch the same material in sequence.
+      setContractStep('rocket')
+      setSelectedRocketId(nextRocket?.id ?? null)
+    }
   }
   const changeMarket = (location: LocationId) => { setMarket(location); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
   const sell = (rocketId: string) => { const rocket = game.rockets.find(r => r.id === rocketId); if (!rocket) return; const price = rocketSalePrice(rocket); if (!window.confirm(`${rocket.name} を ${money(price)} CR で売却します。売却後は元に戻せません。よろしいですか？`)) return; act(sellRocket(game, rocketId), `${rocket.name} を ${money(price)} CR で売却しました。`) }
