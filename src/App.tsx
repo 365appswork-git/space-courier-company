@@ -133,6 +133,7 @@ export default function App() {
   useEffect(() => { const timer = window.setInterval(() => setGame(g => simulate(g)), 1000); return () => window.clearInterval(timer) }, [])
   useEffect(() => { saveGame(game) }, [game])
   useEffect(() => { if (tutorialStep === 3 && game.hasCompletedFirstVoyage) setTutorialStep(4) }, [game.hasCompletedFirstVoyage, tutorialStep])
+  useEffect(() => { if (tutorialStep === 5) document.querySelector('.tutorial-purchase-target')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [tutorialStep])
   const activeVoyages = game.voyages.filter(v => !v.resolved)
   const activeLunar = game.lunarDelivery && !game.lunarDelivery.resolved ? game.lunarDelivery : null
   const readyRockets = game.rockets.filter(r => r.status === 'idle')
@@ -146,8 +147,10 @@ export default function App() {
     const nextRocket = offer && game.rockets.find(rocket => rocket.id !== rocketId && rocket.status === 'idle' && rocket.locationId === offer.origin)
     act(launchContract(game, offerId, rocketId), '契約を受注し、ロケットが出発しました。')
     if (tutorialStep === 3) {
-      // End the tutorial immediately after launch and return to the normal contract screen.
-      finishTutorial()
+      // Close the rocket modal, then keep the guide visible while the first voyage is underway.
+      setContractStep('cargo')
+      setSelectedOfferId(null)
+      setSelectedRocketId(null)
     } else {
       // Keep the cargo selection so a fleet can dispatch the same material in sequence.
       setContractStep('rocket')
@@ -157,7 +160,7 @@ export default function App() {
   const changeMarket = (location: LocationId) => { setMarket(location); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
   const sell = (rocketId: string) => { const rocket = game.rockets.find(r => r.id === rocketId); if (!rocket) return; const price = rocketSalePrice(rocket); if (!window.confirm(`${rocket.name} を ${money(price)} CR で売却します。売却後は元に戻せません。よろしいですか？`)) return; act(sellRocket(game, rocketId), `${rocket.name} を ${money(price)} CR で売却しました。`) }
   const lunar = (offerId: string) => act(startLunarDelivery(game, offerId), '月面共同ローバー網が配送を開始しました。')
-  const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => act(buyRocket(game, location, modelId), '新しいロケットを購入しました。')
+  const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => { act(buyRocket(game, location, modelId), '新しいロケットを購入しました。'); if (tutorialStep === 5) finishTutorial() }
   const formatLocation = (id: LocationId) => LOCATIONS[id]
   const resetSaveForDebug = () => {
     if (!window.confirm('保存データを削除して、最初からやり直します。資金・ロケット・信用・契約・進行状況はすべて初期化されます。よろしいですか？')) return
@@ -195,14 +198,15 @@ export default function App() {
     </nav>
     <p className="notice" role="status">{notice}</p>
     {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
-    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep===3 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
-      <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 4)} / 4</span></div>
-      <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 4) * 25) + '%'}}/></div>
+    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep>=3 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
+      <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 6)} / 6</span></div>
+      <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 6) * (100/6)) + '%'}}/></div>
       {tutorialStep === 0 && <><h3>宇宙運送会社へようこそ！</h3><p>あなたは地球と月を結ぶ、新しい運送会社の社長です。まずは最初の輸送ミッションに挑戦しましょう。</p><button onClick={()=>setTutorialStep(1)}>案内を始める →</button></>}
       {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。需要が高いものを選びましょう。最初は「生活物資」を選ぶのがおすすめです。カードを押して次へ進みましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量が大きいほど契約額も増えますが、事故率や運航費も確認しましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep === 3 && <><h3>3. いよいよ打ち上げ！</h3><p>出発ボタンを押すとロケットが航行を開始します。最初の便は成功が保証されています。下の「現在の運航状況」で到着までの様子を見守りましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>案内を閉じる</button></>}
-      {tutorialStep === 4 && <><h3>初ミッション達成！</h3><p>おめでとうございます。配達が完了しました。報酬と会社の信用を獲得しています。次はロケットを増やしたり、月面小口配送を活用したりして会社を成長させましょう。</p><button onClick={finishTutorial}>ゲームを始める ✦</button></>}
+      {tutorialStep === 3 && <><h3>3. 月基地へ航行中</h3><p>ロケットはしばらく宇宙を航行し、到着すると荷物を月基地へ届けます。到着までは画面の運航状況で残り時間を確認できます。配達完了まで待ちましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 4 && <><h3>4. 配達完了！報酬を受け取ろう</h3><p>月基地に荷物が届くと、契約額の残り2/3が会社資金に加算されます。出発時には前金1/3を受け取り、運航費を支払っています。つまり、契約額から運航費を引いた分が利益になります。利益を使って次のロケットを購入し、輸送を増やしていきましょう。</p><button onClick={()=>{setTab('rockets');setTutorialStep(5)}}>ロケット購入へ →</button><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 5 && <><h3>5. ロケットを購入しよう</h3><p>ロケット購入欄には性能や価格の異なる機体が並びます。価格と積載量を確認し、「地球側に配置」を押して新しいロケットを購入しましょう。機体が増えると、複数の輸送を同時に進められます。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
     </aside>}
 
@@ -251,7 +255,7 @@ export default function App() {
       <div className="fleet-location-filter" role="group" aria-label="表示する拠点"><button className={fleetLocation==='all'?'active':''} onClick={()=>setFleetLocation('all')}>すべて</button><button className={fleetLocation==='earth_freight_port'?'active':''} onClick={()=>setFleetLocation('earth_freight_port')}>地球側</button><button className={fleetLocation==='selene_central'?'active':''} onClick={()=>setFleetLocation('selene_central')}>月側</button></div>
       <div className="fleet-list">{game.rockets.filter(r=>fleetLocation==='all'||r.locationId===fleetLocation).map(r => <article className="fleet-row" key={r.id}><RocketVisual capacity={r.capacityCP} generation={r.modelGeneration} compact/><div className="fleet-row-main"><div className="fleet-row-heading"><strong>{r.name}</strong><span className={`fleet-status ${r.status==='idle'?'ready':'in-flight'}`}>{r.status === 'idle' ? '待機中' : '運航中'}</span></div><span className="fleet-row-location">{formatLocation(r.locationId)}</span><div className="fleet-row-stats"><span><b>{r.capacityCP}</b> CP</span><span>事故 {Math.round(r.failureProbability*100)}%</span><span>{r.travelSeconds}秒</span><span>売却 {money(rocketSalePrice(r))} CR</span></div></div><button className="fleet-sale-button" aria-label={`${r.name}を${money(rocketSalePrice(r))} CRで売却`} disabled={r.status !== 'idle'} onClick={()=>sell(r.id)}>売却</button></article>)}</div>
       <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると上位世代が解放されます。購入条件は世代ごとに段階的に上がります。</p>
-      {game.rocketMarket.filter(model => game.companyTrust >= model.trustRequired).map(model => <article className="offer-card" key={model.id}><div className="rocket-market-heading"><RocketVisual capacity={model.capacityCP} generation={model.generation}/><div><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p></div></div><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
+      {game.rocketMarket.filter(model => game.companyTrust >= model.trustRequired).map((model,modelIndex) => <article className={`offer-card ${tutorialStep===5 && modelIndex===0 ? 'tutorial-purchase-target' : ''}`} key={model.id}><div className="rocket-market-heading"><RocketVisual capacity={model.capacityCP} generation={model.generation}/><div><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p></div></div><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className={`primary-button ${tutorialStep===5 && modelIndex===0 ? 'guided-target' : ''}`} disabled={game.credits<model.price || game.companyTrust<model.trustRequired || (tutorialStep===5 && modelIndex!==0)} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired || tutorialStep===5} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
       <section className="offer-card" aria-label="デバッグ機能"><div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
     </section>}
 
