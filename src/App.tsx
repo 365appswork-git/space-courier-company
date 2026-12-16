@@ -71,11 +71,11 @@ function ContractScene() {
     <div className="contract-scene-caption"><span>EARTH FREIGHT PORT</span><b>地球 ⇄ 月面・定期輸送ルート</b><span>SELENE CENTRAL</span></div>
   </div>
 }
-function RocketFlight({ voyage }: { voyage: Voyage }) {
+function RocketFlight({ voyage, highlight = false }: { voyage: Voyage; highlight?: boolean }) {
   const seconds = remaining(voyage.arrivesAt)
   const total = Math.max(1, voyage.offer.durationSeconds)
   const progress = Math.min(1, Math.max(0, 1 - seconds / total))
-  return <div className={`flight-visual ${tutorialStep===3 ? 'guided-target' : ''}`} aria-label="ロケットが航行中">
+  return <div className={`flight-visual ${highlight ? 'guided-target' : ''}`} aria-label="ロケットが航行中">
     <div className="flight-stars"><i/><i/><i/><i/><i/></div>
     <div className="flight-route"><span className="route-planet earth">地球</span><span className="route-planet moon">月</span></div>
     <svg className="flight-ship" style={{ left: `calc(8% + ${(voyage.offer.origin === 'selene_central' ? 1-progress : progress) * 84}%)`, transform: `translateX(-50%) rotate(${voyage.offer.origin === 'selene_central' ? '-90deg' : '90deg'})` }} viewBox="0 0 100 70" role="img" aria-label="航行中のロケット">
@@ -273,7 +273,7 @@ export default function App() {
       {activeVoyages.length === 0 && !activeLunar && <div className="empty-operations"><span>✧</span><div><strong>現在、進行中の配送はありません</strong><p>契約市場から次の輸送ミッションを選びましょう。</p></div></div>}
       {activeVoyages.map(v => <article className="live-operation" key={v.id}>
         <div className="live-operation-heading"><strong>🚀 {game.rockets.find(r => r.id === v.rocketId)?.name ?? 'ロケット'} · {cargoNames[v.offer.cargo] ?? v.offer.cargo}</strong><span className="pill">ロケット便</span></div>
-        <RocketFlight voyage={v}/>
+        <RocketFlight voyage={v} highlight={tutorialStep===3}/>
       </article>)}
       {activeLunar && <article className="live-operation lunar-operation">
         <div className="live-operation-heading"><strong>◉ 月面共同ローバー配送</strong><span className="pill">小口配送</span></div>
