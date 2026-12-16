@@ -190,6 +190,7 @@ export default function App() {
       <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
     </nav>
     <p className="notice" role="status">{notice}</p>
+    {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
     {tutorialStep >= 0 && <aside className="tutorial-guide" aria-live="polite">
       <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 4)} / 4</span></div>
       <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 4) * 25) + '%'}}/></div>
@@ -213,7 +214,7 @@ export default function App() {
       {contractStep === 'cargo' && <>
         <div className="wizard-intro"><strong>届けたい物資を選択してください</strong><p>物資カードを比較して、報酬と市場需要のバランスがよい契約を選びましょう。</p></div>
         <div className="contract-list-toolbar"><span>{market === 'earth_freight_port' ? '地球発の輸送契約' : '月面発の輸送契約'}</span><label>並び替え<select value={contractSort} onChange={e=>setContractSort(e.target.value as typeof contractSort)}><option value="reward">推定報酬順</option><option value="demand">需要が高い順</option><option value="unitPrice">単価が高い順</option></select></label></div>
-        <div className="cargo-choice-list">{[...offers].sort((a,b)=>contractSort==='demand'?b.demand-a.demand:contractSort==='unitPrice'?b.unitPrice-a.unitPrice:(b.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===b.origin).map(r=>r.capacityCP)))-(a.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===a.origin).map(r=>r.capacityCP)))).map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); const bestCapacity=Math.max(0,...readyRockets.filter(r=>r.locationId===o.origin).map(r=>r.capacityCP)); const estimate=o.unitPrice*bestCapacity; return <button className="cargo-choice" key={o.id} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket');if(tutorialStep===1)setTutorialStep(2)}}>
+        <div className="cargo-choice-list">{[...offers].sort((a,b)=>contractSort==='demand'?b.demand-a.demand:contractSort==='unitPrice'?b.unitPrice-a.unitPrice:(b.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===b.origin).map(r=>r.capacityCP)))-(a.unitPrice*Math.max(1,...readyRockets.filter(r=>r.locationId===a.origin).map(r=>r.capacityCP)))).map(o => { const cargo=CARGO.find(c=>c.id===o.cargo); const bestCapacity=Math.max(0,...readyRockets.filter(r=>r.locationId===o.origin).map(r=>r.capacityCP)); const estimate=o.unitPrice*bestCapacity; return <button className={`cargo-choice ${tutorialStep===1 && o.cargo==='living_supplies' ? 'guided-target' : ''}`} key={o.id} disabled={tutorialStep===1 && o.cargo!=='living_supplies'} onClick={()=>{setSelectedOfferId(o.id);setSelectedRocketId(null);setContractStep('rocket');if(tutorialStep===1)setTutorialStep(2)}}>
           <div className="cargo-choice-head"><span className="cargo-title"><CargoMark cargoId={o.cargo}/><strong>{cargo?.name ?? o.cargo}</strong></span><span>詳細を見る <b>→</b></span></div>
           <div className="demand-heading"><span>市場需要</span><strong className={o.demand>=70?'demand-high':o.demand<=30?'demand-low':''}>{Math.round(o.demand)} / 100</strong></div>
           <div className="demand-track" role="progressbar" aria-label="届け先の需要" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(o.demand)}><span style={{width:o.demand+'%'}}/></div>
@@ -221,7 +222,7 @@ export default function App() {
           <small>届け先：{formatLocation(o.destination)} · 基準単価 {money(o.baseUnitPrice ?? (50 + game.companyTrust * 3))} CR</small>
         </button>})}</div>
       </>}
-      {contractStep === 'rocket' && (() => {
+      {contractStep === 'rocket' && <div className="contract-modal-backdrop"><div className="contract-modal" role="dialog" aria-modal="true" aria-label="ロケット選択と出発">{(() => {
         const offer=offers.find(o=>o.id===selectedOfferId)
         if(!offer) return <div className="wizard-intro"><p>物資の選択情報がありません。</p><button className="secondary-button" onClick={()=>setContractStep('cargo')}>物資選択へ戻る</button></div>
         const cargo=CARGO.find(c=>c.id===offer.cargo)
@@ -231,16 +232,16 @@ export default function App() {
         const cost=selected ? operatingCost(selected,selected.capacityCP) : 0
         const advance=Math.round(total/3)
         return <>
-          <button className="back-link" onClick={()=>{setContractStep('cargo');setSelectedRocketId(null)}}>← 物資選択に戻る</button>
+          <button className="back-link" onClick={()=>{setContractStep('cargo');setSelectedRocketId(null);setSelectedOfferId(null)}}>× キャンセルして契約市場へ戻る</button>
           <div className="selected-cargo-summary"><span>選択中の物資</span><strong>{cargo?.name ?? offer.cargo}</strong><div>届け先需要 {Math.round(offer.demand)}/100 · 単価 {money(offer.unitPrice)} CR / CP</div></div>
           <div className="wizard-intro"><strong>使用するロケットを選択してください</strong><p>積載量がそのまま輸送量になります。契約金額と運航費を確認して選びましょう。</p></div>
-          {candidates.length ? <div className={selected ? 'rocket-choice-list has-selection' : 'rocket-choice-list'} aria-label="出発できるロケット">{candidates.map(r=>{const amount=offer.unitPrice*r.capacityCP,fee=operatingCost(r,r.capacityCP);return <button className={selectedRocketId===r.id?'rocket-select-card chosen':'rocket-select-card'} key={r.id} aria-pressed={selectedRocketId===r.id} onClick={()=>setSelectedRocketId(r.id)}>
+          {candidates.length ? <div className={selected ? 'rocket-choice-list has-selection' : 'rocket-choice-list'} aria-label="出発できるロケット">{candidates.map(r=>{const amount=offer.unitPrice*r.capacityCP,fee=operatingCost(r,r.capacityCP);return <button className={`${selectedRocketId===r.id?'rocket-select-card chosen':'rocket-select-card'} ${tutorialStep===2 && r.id===candidates[0]?.id ? 'guided-target' : ''}`} disabled={tutorialStep===2 && r.id!==candidates[0]?.id} key={r.id} aria-pressed={selectedRocketId===r.id} onClick={()=>setSelectedRocketId(r.id)}>
             <span className="rocket-choice-visual"><RocketVisual capacity={r.capacityCP} generation={r.modelGeneration} compact/></span>
             <span className="rocket-choice-details"><span className="rocket-choice-name"><strong>{r.name}</strong><b>{r.capacityCP} CP</b></span><span className="rocket-choice-values"><span>契約額 <b>{money(amount)}</b></span><span>運航費 <b>{money(fee)}</b></span><span>事故率 <b>{Math.round(r.failureProbability*100)}%</b></span><span>片道 <b>{r.travelSeconds}秒</b></span></span><span className="rocket-card-select">{selectedRocketId===r.id?'選択中':'機体を選択'}</span></span>
           </button>})}</div> : <div className="empty-choice"><strong>この拠点に待機中のロケットがありません</strong><p>別の拠点に切り替えるか、ロケット購入画面で機体を用意してください。</p></div>}
-          {selected && <div className="launch-confirm" role="region" aria-label="選択したロケットの出発操作"><div className="launch-confirm-copy"><strong>{cargo?.name ?? offer.cargo} · {selected.name}</strong><span>{selected.capacityCP} CP · 総額 {money(total)} CR · 運航費 {money(cost)} CR · 成功時差引 {money(total-cost)} CR</span><span>前金 {money(advance)} CR / 到着時残金 {money(total-advance)} CR · 事故率 {Math.round(selected.failureProbability*100)}% · {selected.travelSeconds}秒</span></div><button className="primary-button launch-button" disabled={game.credits+advance<cost} onClick={()=>launch(offer.id,selected.id)}>このロケットを出発</button></div>}
+          {selected && <div className="launch-confirm" role="region" aria-label="選択したロケットの出発操作"><div className="launch-confirm-copy"><strong>{cargo?.name ?? offer.cargo} · {selected.name}</strong><span>{selected.capacityCP} CP · 総額 {money(total)} CR · 運航費 {money(cost)} CR · 成功時差引 {money(total-cost)} CR</span><span>前金 {money(advance)} CR / 到着時残金 {money(total-advance)} CR · 事故率 {Math.round(selected.failureProbability*100)}% · {selected.travelSeconds}秒</span></div><button className={`primary-button launch-button ${tutorialStep===3 ? 'guided-target' : ''}`} disabled={game.credits+advance<cost} onClick={()=>launch(offer.id,selected.id)}>このロケットを出発</button></div>}
         </>
-      })()}
+      })()}</div></div>}
     </section>}
     {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理・購入</h3></div><span className="contract-count">{game.rockets.length}機</span></div>
       <div className="fleet-location-filter" role="group" aria-label="表示する拠点"><button className={fleetLocation==='all'?'active':''} onClick={()=>setFleetLocation('all')}>すべて</button><button className={fleetLocation==='earth_freight_port'?'active':''} onClick={()=>setFleetLocation('earth_freight_port')}>地球側</button><button className={fleetLocation==='selene_central'?'active':''} onClick={()=>setFleetLocation('selene_central')}>月側</button></div>
