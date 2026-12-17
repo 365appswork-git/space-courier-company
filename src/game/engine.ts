@@ -1,5 +1,5 @@
 import type { CargoMarketState, ContractOffer, GameState, LocationId, LunarOffer, Rocket, RocketModel } from './types'
-import { CARGO, CONTRACT_REFRESH_MS, LUNAR_REFRESH_MS, LUNAR_ROUTES } from './config'
+import { CARGO, CONTRACT_REFRESH_MS, LUNAR_ROUTES } from './config'
 
 const id = () => crypto.randomUUID()
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n))
@@ -78,7 +78,6 @@ export function createNewGame(): GameState {
   ensureRocketGenerations(state)
   return state
 }
-const oldestIndex = <T extends {generatedAt:number}>(items:T[]) => items.reduce((oldest,item,i,all) => item.generatedAt < all[oldest].generatedAt ? i : oldest,0)
 function refreshOffers(state: GameState, now: number) {
   // 契約候補は全物資を常時表示し、価格は最新の届け先需要から都度更新する。
   if (!Array.isArray(state.contractOffers) || state.contractOffers.some(o => !o || typeof o.unitPrice !== 'number' || typeof o.demand !== 'number')) {
@@ -141,7 +140,6 @@ export function simulate(state:GameState, now=Date.now()): GameState {
         applyCargoArrival(next, voyage.offer.destination, voyage.offer.cargo, voyage.offer.cargoCP)
       } else if (rocket) {
         next.rockets = next.rockets.filter(r => r.id !== rocket.id)
-        if (next.rockets.length === 0) next.lunarOffers = Array.from({length:3},(_,i)=>makeLunarOffer(next,true,i===0))
       }
       if (voyage.offer.isTutorial) next.hasCompletedFirstVoyage = true
     }
