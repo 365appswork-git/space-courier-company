@@ -160,7 +160,7 @@ export default function App() {
   const changeMarket = (location: LocationId) => { setMarket(location); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
   const sell = (rocketId: string) => { const rocket = game.rockets.find(r => r.id === rocketId); if (!rocket) return; const price = rocketSalePrice(rocket); if (!window.confirm(`${rocket.name} を ${money(price)} CR で売却します。売却後は元に戻せません。よろしいですか？`)) return; act(sellRocket(game, rocketId), `${rocket.name} を ${money(price)} CR で売却しました。`) }
   const lunar = (offerId: string) => act(startLunarDelivery(game, offerId), '月面共同ローバー網が配送を開始しました。')
-  const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => { act(buyRocket(game, location, modelId), '新しいロケットを購入しました。'); if (tutorialStep === 5) finishTutorial() }
+  const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => { act(buyRocket(game, location, modelId), '新しいロケットを購入しました。'); if (tutorialStep === 5) setTutorialStep(6) }
   const formatLocation = (id: LocationId) => LOCATIONS[id]
   const resetSaveForDebug = () => {
     if (!window.confirm('保存データを削除して、最初からやり直します。資金・ロケット・信用・契約・進行状況はすべて初期化されます。よろしいですか？')) return
@@ -207,6 +207,7 @@ export default function App() {
       {tutorialStep === 3 && <><h3>3. 月基地へ航行中</h3><p>ロケットは宇宙を航行し、到着すると荷物を月基地へ届けます。下の「現在の運航状況」で航行中の様子や残り時間を確認できます。到着を待たずに、次へ進んでも大丈夫です。</p><button onClick={()=>setTutorialStep(4)}>次へ →</button><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 4 && <><h3>4. ロケット購入タブへ進もう</h3><p>月基地に到着すると契約額の残り2/3が会社資金に加算されます。出発時の前金1/3と合わせ、契約額から運航費を引いた分が利益です。次は画面上部の「ロケット購入」タブを押して、新しい機体を見てみましょう。</p><p className="tutorial-hint">光っている「ロケット購入」を押してください。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 5 && <><h3>5. ロケットを購入しよう</h3><p>ロケット購入欄には性能や価格の異なる機体が並びます。価格と積載量を確認し、「地球側に配置」を押して新しいロケットを購入しましょう。機体が増えると、複数の輸送を同時に進められます。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 6 && <><h3>チュートリアル完了！</h3><p>地球側にロケットが配置されましたので、先ほど行ったと同様に契約市場で物資を選択しロケットを飛ばしましょう。これでチュートリアルは終了です。</p><button onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
     </aside>}
 
