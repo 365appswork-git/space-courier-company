@@ -191,7 +191,7 @@ export default function App() {
       <article className="metric-card"><span className="metric-icon">◉</span><span className="metric-label">月面小口配送</span><strong className="metric-word">{activeLunar ? '配送中' : '待機中'}</strong></article>
     </section>
 
-    <nav className="tabs" aria-label="ゲームメニュー">
+    <nav className={`tabs ${tutorialStep===4 ? 'tutorial-tab-focus' : ''}`} aria-label="ゲームメニュー">
       <button className={tab === 'contracts' ? 'selected' : ''} onClick={() => setTab('contracts')}>契約市場</button>
       <button className={`${tab === 'rockets' ? 'selected' : '' } ${tutorialStep===4 ? 'guided-target' : ''}`} onClick={() => {setTab('rockets');if(tutorialStep===4)setTutorialStep(5)}}>ロケット購入</button>
       <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
