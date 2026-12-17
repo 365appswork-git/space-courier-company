@@ -198,7 +198,7 @@ export default function App() {
     </nav>
     <p className="notice" role="status">{notice}</p>
     {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
-    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep>=3 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
+    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep>=3 && tutorialStep!==4 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
       <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 6)} / 6</span></div>
       <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 6) * (100/6)) + '%'}}/></div>
       {tutorialStep === 0 && <><h3>宇宙運送会社へようこそ！</h3><p>あなたは地球と月を結ぶ、新しい運送会社の社長です。まずは最初の輸送ミッションに挑戦しましょう。</p><button onClick={()=>setTutorialStep(1)}>案内を始める →</button></>}
