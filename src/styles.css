@@ -459,3 +459,46 @@ footer span { float: right; }
 /* Make the active tutorial target unmistakable. */
 .guided-target{z-index:75!important;box-shadow:0 0 0 3px #ffe2a6,0 0 18px 7px #ffc66dcc,0 0 38px 14px #f0a94d88!important;animation:guided-pulse-strong .72s ease-in-out infinite alternate!important}
 @keyframes guided-pulse-strong{from{outline:0 solid #ffe2a688;filter:brightness(1.08) saturate(1.05)}to{outline:6px solid #ffe2a600;filter:brightness(1.55) saturate(1.35);box-shadow:0 0 0 4px #ffe2a6,0 0 26px 12px #ffc66dee,0 0 48px 18px #f0a94dbb}}
+
+
+/* Readability pass: raise small labels and supporting text across every screen. */
+body { font-size: 16px; }
+.eyebrow { font-size: 12px; }
+.small-muted,.wizard-intro p,.empty-operations p,.warning-text,.success-text { font-size: 14px; line-height: 1.65; }
+.pill,.live-indicator,.contract-count,.fleet-status { font-size: 12px; }
+.offer-numbers small,.demand-heading,.contract-list-toolbar,.contract-list-toolbar label { font-size: 13px; }
+.contract-scene-caption,.contract-scene-caption b { font-size: 11px; }
+.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small { font-size: 12px; }
+.rocket-choice-values > span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,.fleet-sale-button { font-size: 12px; }
+.rocket-choice-name strong,.rocket-choice-name > b,.rocket-select-card .rocket-card-select { font-size: 14px; }
+.launch-confirm-copy span { font-size: 12px; line-height: 1.55; }
+.tutorial-guide-top { font-size: 12px; }
+.tutorial-guide p { font-size: 15px; line-height: 1.75; }
+.tutorial-guide>button:not(.tutorial-close) { font-size: 14px; min-height: 44px; }
+.flight-caption,.flight-caption b { font-size: 12px; }
+@media(max-width:560px) {
+  body { font-size: 16px; }
+  .app-shell { width: calc(100% - 24px); }
+  .eyebrow { font-size: 12px; }
+  .funds-label,.metric-label,.notice,.small-muted,.wizard-intro p,.empty-operations p { font-size: 14px; }
+  .tabs button,.market-switch button { min-height: 48px; padding: 10px 5px; font-size: 14px; line-height: 1.35; }
+  .section-heading h3,.activity-panel h3 { font-size: 20px; }
+  .offer-card strong,.live-operation-heading strong,.empty-operations strong { font-size: 15px; }
+  .offer-numbers small,.demand-heading,.contract-list-toolbar,.contract-list-toolbar label { font-size: 13px; }
+  .offer-numbers b,.cargo-choice-metrics b { font-size: 17px; }
+  .pill,.live-indicator,.contract-count,.fleet-status { font-size: 12px; }
+  .cargo-choice-head strong,.rocket-choice-top strong,.rocket-choice-name strong { font-size: 16px; }
+  .cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small { font-size: 12px; }
+  .rocket-choice-values > span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,.fleet-sale-button { font-size: 12px; }
+  .rocket-select-card .rocket-card-select { font-size: 13px; }
+  .launch-confirm-copy strong { font-size: 14px; }
+  .launch-confirm-copy span { font-size: 12px; }
+  .fleet-row { gap: 9px; padding: 9px; }
+  .fleet-row-stats { gap: 5px 9px; }
+  .flight-caption,.flight-caption b { font-size: 12px; }
+  .tutorial-guide { padding: 17px; }
+  .tutorial-guide h3 { font-size: 18px; }
+  .tutorial-guide p { font-size: 15px; line-height: 1.7; }
+  .tutorial-guide>button:not(.tutorial-close) { min-height: 44px; font-size: 14px; }
+  .contract-scene-caption,.contract-scene-caption b { font-size: 9px; }
+}
