@@ -78,7 +78,7 @@ export function createNewGame(): GameState {
   ensureRocketGenerations(state)
   return state
 }
-function refreshOffers(state: GameState, now: number) {
+function refreshOffers(state: GameState) {
   // 契約候補は全物資を常時表示し、価格は最新の届け先需要から都度更新する。
   if (!Array.isArray(state.contractOffers) || state.contractOffers.some(o => !o || typeof o.unitPrice !== 'number' || typeof o.demand !== 'number')) {
     state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
@@ -127,7 +127,7 @@ export function simulate(state:GameState, now=Date.now()): GameState {
   next.lunarOffers = []
   ensureRocketGenerations(next)
   updateMarkets(next, now)
-  refreshOffers(next, now)
+  refreshOffers(next)
   for (const voyage of next.voyages) {
     if (!voyage.resolved && now >= voyage.arrivesAt) {
       voyage.resolved = true
@@ -150,11 +150,11 @@ export function simulate(state:GameState, now=Date.now()): GameState {
   }
   // 到着時刻を基準に連続運行。アプリを閉じていた時間もまとめて精算する。
   while (next.lunarDelivery && now >= next.lunarDelivery.arrivesAt) {
-    const completed = next.lunarDelivery
-    const completedAt = completed.arrivesAt
-    next.credits += completed.offer.reward
+    const completedDelivery = next.lunarDelivery as NonNullable<GameState['lunarDelivery']>
+    const completedAt: number = completedDelivery.arrivesAt
+    next.credits += completedDelivery.offer.reward
     next.companyTrust += 1
-    const lunarCargo = CARGO.find(c => c.name === completed.offer.cargo)
+    const lunarCargo = CARGO.find(c => c.name === completedDelivery.offer.cargo)
     if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2)
     ensureRocketGenerations(next)
     const offer = makeLunarOffer(next, false)
