@@ -502,3 +502,91 @@ body { font-size: 16px; }
   .tutorial-guide>button:not(.tutorial-close) { min-height: 44px; font-size: 14px; }
   .contract-scene-caption,.contract-scene-caption b { font-size: 9px; }
 }
+
+
+/* Dense layout pass: reduce decorative whitespace while retaining readable type and touch targets. */
+.app-shell { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.topbar { margin: 2px 0 10px; gap: 9px; }
+.brand-mark { width: 38px; height: 38px; font-size: 20px; }
+.company-summary { margin-bottom: 9px; padding: 11px 14px; border-radius: 13px; }
+.dashboard { margin: 8px 0; gap: 7px; }
+.metric-card { min-height: 72px; padding: 10px 12px; gap: 3px 8px; border-radius: 12px; }
+.next-step { padding: 14px 16px; gap: 12px; }
+.tabs,.market-switch { gap: 6px; margin: 9px 0; }
+.tabs button,.market-switch button { min-height: 44px; padding: 8px 5px; border-radius: 10px; }
+.notice { margin: 9px 0; padding: 9px 11px; }
+.content-panel,.activity-panel { margin: 9px 0; padding: 13px; border-radius: 13px; }
+.section-heading h3,.activity-panel h3 { font-size: 18px; }
+.section-heading { gap: 7px; }
+.eyebrow { margin-bottom: 4px; letter-spacing: .14em; }
+.small-muted { font-size: 13px; line-height: 1.55; }
+.offer-card { margin: 8px 0; padding: 11px 12px; border-radius: 11px; }
+.offer-top { gap: 7px; }
+.offer-numbers { gap: 10px 14px; margin: 9px 0; }
+.offer-numbers small { margin-bottom: 2px; }
+.route { margin: 7px 0; }
+.demand-panel { margin: 8px 0; padding: 9px 10px; }
+.demand-track { height: 8px; margin: 6px 0 4px; }
+.cargo-choice-list { gap: 7px; }
+.cargo-choice { padding: 10px 12px; border-radius: 11px; }
+.cargo-choice-head { margin-bottom: 7px; gap: 7px; }
+.cargo-choice-metrics { gap: 6px; margin: 7px 0 5px; }
+.cargo-choice-metrics>div { gap: 2px; padding: 7px 8px; border-radius: 8px; }
+.cargo-choice-foot { margin-top: 7px; padding-top: 6px; }
+.cargo-choice>small { margin-top: 5px; }
+.contract-list-toolbar { margin: 9px 0 6px; }
+.wizard-progress { gap: 7px; margin: 10px 0 13px; }
+.wizard-progress>div b { width: 24px; height: 24px; }
+.wizard-intro { margin: 8px 0 10px; }
+.wizard-intro p { margin: 4px 0; line-height: 1.55; }
+.rocket-choice-list { gap: 7px; }
+.rocket-select-card { padding: 10px; border-radius: 11px; }
+.rocket-choice-visual-row { gap: 9px; margin-bottom: 8px; }
+.rocket-select-card .rocket-choice-values { padding: 7px 0 0; }
+.rocket-choice-values { gap: 3px 8px; }
+.rocket-choice-heading { margin: 10px 0 6px; }
+.fleet-row { padding: 7px 9px; gap: 8px; }
+.fleet-row-stats { margin-top: 3px; }
+.operations-overview { margin: 9px 0; padding: 11px; border-radius: 13px; }
+.empty-operations { margin-top: 9px; padding: 11px; gap: 9px; }
+.live-operation { margin-top: 9px; padding: 10px; border-radius: 11px; }
+.flight-visual { height: 94px; margin: 8px 0 5px; }
+.outcome-banner { margin: 8px 0; padding: 10px 12px; }
+.primary-button { margin-top: 7px; }
+.action-row { gap: 7px; }
+footer { padding: 15px 4px 0; }
+@media(max-width:560px) {
+  .app-shell { width: calc(100% - 20px); }
+  .topbar { margin-bottom: 8px; }
+  .company-summary { padding: 10px 12px; }
+  .metric-card { min-height: 68px; padding: 9px 10px; }
+  .tabs,.market-switch { margin: 7px 0; gap: 5px; }
+  .tabs button,.market-switch button { min-height: 44px; padding: 7px 3px; font-size: 13px; }
+  .content-panel,.activity-panel { padding: 11px; }
+  .offer-card { padding: 10px; }
+  .offer-numbers { gap: 8px 12px; }
+  .cargo-choice { padding: 9px 10px; }
+  .cargo-choice-head { margin-bottom: 6px; }
+  .cargo-choice-metrics { margin: 6px 0 4px; gap: 5px; }
+  .cargo-choice-metrics>div { padding: 6px 7px; }
+  .cargo-choice-foot { margin-top: 6px; padding-top: 5px; }
+  .operations-overview { padding: 10px; }
+  .live-operation { padding: 9px; }
+  .flight-visual { height: 88px; }
+  .small-muted { line-height: 1.5; }
+  .fleet-row { padding: 6px 8px; }
+  .fleet-row-stats { gap: 3px 7px; }
+}
+/* Keep secondary information compact, but never below a legible mobile size. */
+.small-muted,.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small,
+.rocket-choice-values>span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,
+.offer-numbers small,.contract-breakdown span,.demand-heading span,.demand-scale,
+.contract-list-toolbar,.contract-list-toolbar label { font-size: 12px; }
+.cargo-choice-head strong,.rocket-choice-top strong,.rocket-choice-name strong { font-size: 15px; }
+.cargo-choice-foot b,.offer-numbers b { font-size: 16px; }
+@media(max-width:560px) {
+  .small-muted,.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small,
+  .rocket-choice-values>span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,
+  .offer-numbers small,.contract-breakdown span,.demand-heading span,.demand-scale,
+  .contract-list-toolbar,.contract-list-toolbar label { font-size: 12px; }
+}
