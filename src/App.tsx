@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, setLunarAutoDispatch, simulate, startLunarDelivery } from './game/engine'
+import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, simulate } from './game/engine'
 import { clearGameSave, hasSavedGame, loadGame, markTutorialSeen, saveGame, tutorialWasSeen } from './game/storage'
 import { CARGO, LOCATIONS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
@@ -159,7 +159,6 @@ export default function App() {
   }
   const changeMarket = (location: LocationId) => { setMarket(location); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
   const sell = (rocketId: string) => { const rocket = game.rockets.find(r => r.id === rocketId); if (!rocket) return; const price = rocketSalePrice(rocket); if (!window.confirm(`${rocket.name} を ${money(price)} CR で売却します。売却後は元に戻せません。よろしいですか？`)) return; act(sellRocket(game, rocketId), `${rocket.name} を ${money(price)} CR で売却しました。`) }
-  const lunar = (offerId: string) => act(startLunarDelivery(game, offerId), '月面共同ローバー網が配送を開始しました。')
   const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => { act(buyRocket(game, location, modelId), '新しいロケットを購入しました。'); if (tutorialStep === 5) setTutorialStep(6) }
   const formatLocation = (id: LocationId) => LOCATIONS[id]
   const resetSaveForDebug = () => {
@@ -260,13 +259,10 @@ export default function App() {
       <section className="offer-card" aria-label="デバッグ機能"><div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
     </section>}
 
-    {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">SHARED ROVER NETWORK</p><h3>月面基地の小口配送</h3></div><span className="pill">ロケット不要</span></div>
-      <p className="small-muted">共同運営の無人電動貨物ローバー網を利用します。ロケット運航とは別枠で、同時に1件進行できます。小口配送の基本報酬 = 50 + 信用度×2 + 0〜信用度÷3 のランダム加算です。未受注の依頼は信用度が変わると再計算され、自動運送にも反映されます。</p>
-      <div className="auto-dispatch-control"><div><strong>小口配送の自動運送</strong><p className="small-muted">配送完了後、報酬が最も高い依頼を自動で開始します。</p></div><button className={game.lunarAutoDispatch ? "primary-button auto-enabled" : "primary-button"} aria-pressed={game.lunarAutoDispatch} onClick={() => act(setLunarAutoDispatch(game,!game.lunarAutoDispatch),game.lunarAutoDispatch ? "小口配送の自動運送をOFFにしました。" : "小口配送の自動運送をONにしました。")}>{game.lunarAutoDispatch ? "自動運送 ON" : "自動運送 OFF"}</button></div>
-      {activeLunar && <article className="offer-card running"><strong>配送中：{activeLunar.offer.origin} → {activeLunar.offer.destination}</strong><p className="small-muted">報酬 {activeLunar.offer.reward} CR · 到着まで {remaining(activeLunar.arrivesAt)} 秒</p></article>}
-      {game.lunarDelivery?.resolved && <p className="success-text">月面配送が完了し、報酬を受け取りました。</p>}
-      {game.lunarOffers.map(o => <article className="offer-card" key={o.id}><div className="offer-top"><strong>{o.cargo}</strong><span className="pill">{o.packages} 梱包</span></div><p className="route">{o.origin} <span>→</span> {o.destination}</p><div className="offer-numbers"><div><small>報酬</small><b>{money(o.reward)} CR</b></div><div><small>所要時間</small><b>{o.durationSeconds}秒</b></div></div><button className="primary-button" disabled={!!activeLunar} onClick={() => lunar(o.id)}>この配送を受注</button></article>)}
-      <p className="small-muted">候補は3件。受注時に即時補充、定期更新は1時間ごとです。自動運送ONなら完了後に利益最大の依頼を選びます。ロケット0機のときは再起用の30秒・70 CR以上の依頼を保証します。</p>
+    {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">AUTOMATIC LUNAR INCOME</p><h3>月面小口配送・自動収入</h3></div><span className="pill">自動運行中</span></div>
+      <p className="small-muted">共同運営の無人電動貨物ローバーが、生活物資をセレネ中央基地からシェクルトン南極基地へ定期配送します。操作や依頼の選択は必要ありません。配送完了ごとに報酬が会社資金へ加算され、次の便が自動で出発します。</p>
+      {activeLunar && <article className="offer-card running"><div className="offer-top"><strong>生活物資・定期配送</strong><span className="pill">自動運行中</span></div><p className="route">{activeLunar.offer.origin} <span>→</span> {activeLunar.offer.destination}</p><RoverFlight delivery={activeLunar}/><div className="offer-numbers"><div><small>今回の予定報酬</small><b>{money(activeLunar.offer.reward)} CR</b></div><div><small>到着まで</small><b>{remaining(activeLunar.arrivesAt)} 秒</b></div></div></article>}
+      <p className="small-muted">報酬は従来と同じく、信用度に応じた基本額と月面市場の需要をもとに毎便計算します。アプリを閉じている間も配送と報酬の精算は進みます。</p>
     </section>}
 
     <section className="operations-overview">
