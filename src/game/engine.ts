@@ -59,23 +59,22 @@ const makeContract = (origin: LocationId, tutorial = false, state?: GameState): 
   const baseUnitPrice = cargoBasePrice(priceTrust)
   return { id:id(), origin, destination, cargo:cargo.id, baseUnitPrice, priceTrust, unitPrice:cargoUnitPrice(baseUnitPrice,demand), demand, cargoCP:0, total:0, advance:0, remaining:0, durationSeconds:180, isTutorial:tutorial, generatedAt:Date.now() }
 }
-const makeLunarOffer = (state: GameState, recovery: boolean, _guaranteed = false): LunarOffer => {
-  const route = LUNAR_ROUTES[Math.floor(Math.random() * LUNAR_ROUTES.length)]
-  const cargo = CARGO[Math.floor(Math.random() * CARGO.length)]
-  const packages = recovery ? 1 : 1 + Math.floor(Math.random() * 2)
+const makeLunarOffer = (state: GameState, _recovery: boolean, _guaranteed = false): LunarOffer => {
+  // 小口配送は生活物資の定期便1種類に統一。梱包数や依頼選択は存在しない。
+  const route = LUNAR_ROUTES[0]
+  const cargo = CARGO.find(item => item.id === 'living_supplies')!
   const market = state.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === cargo.id)
   const factor = market ? cargoUnitPrice(cargo.base, market.demand) / cargo.base : 1
-  const routeScale = route.seconds === 30 ? 1 : route.seconds === 45 ? 1.05 : 1.1
   const trustBase = lunarBasePrice(state.companyTrust)
-  const baseReward = Math.max(recovery ? 50 : 1, Math.round(trustBase * packages * factor * routeScale))
-  const reward = baseReward
-  return { id: id(), origin: route.origin, destination: route.destination, cargo: cargo.name, packages, baseReward, priceTrust: state.companyTrust, reward, durationSeconds: recovery ? 30 : route.seconds, generatedAt: Date.now() }
+  const reward = Math.max(50, Math.round(trustBase * factor))
+  return { id: id(), origin: route.origin, destination: route.destination, cargo: cargo.name, baseReward: reward, priceTrust: state.companyTrust, reward, durationSeconds: route.seconds, generatedAt: Date.now() }
 }
 export function createNewGame(): GameState {
   const now = Date.now()
   const state: GameState = { credits: 100000, companyTrust: 0, rockets: [makeRocket()], rocketMarket: [], unlockedRocketGeneration: -1, rocketMarketVersion: 2, lunarAutoDispatch: true, contractOffers: [], lunarOffers: [], voyages: [], lunarDelivery: null, cargoMarkets: markets(), nextContractRefreshAt: { earth_freight_port: now + CONTRACT_REFRESH_MS, selene_central: now + CONTRACT_REFRESH_MS }, nextLunarRefreshAt: now + LUNAR_REFRESH_MS, hasCompletedFirstVoyage: false, lastSimulatedAt: now }
   state.contractOffers = (['earth_freight_port','selene_central'] as LocationId[]).flatMap(origin => CARGO.map(c => makeContract(origin, origin === 'earth_freight_port' && c.id === 'living_supplies', state)))
-  state.lunarOffers = Array.from({length:3}, (_,i) => makeLunarOffer(state, false, i === 0))
+  const firstLunarOffer = makeLunarOffer(state, false)
+  state.lunarDelivery = { id: id(), offer: firstLunarOffer, arrivesAt: now + firstLunarOffer.durationSeconds * 1000, resolved: false }
   ensureRocketGenerations(state)
   return state
 }
@@ -103,14 +102,8 @@ function refreshOffers(state: GameState, now: number) {
       return { ...existing, destination, demand, priceTrust: state.companyTrust, baseUnitPrice, unitPrice: cargoUnitPrice(baseUnitPrice, demand) }
     }))
   }
-  // 信用度が変化した時だけ、未受注の小口配送の基本報酬を再抽選する。
-  updateLunarOfferPrices(state)
-  while (now >= state.nextLunarRefreshAt) {
-    if (state.lunarOffers.length) state.lunarOffers.splice(oldestIndex(state.lunarOffers),1)
-    state.lunarOffers.push(makeLunarOffer(state, state.rockets.length === 0, state.rockets.length === 0))
-    state.nextLunarRefreshAt += LUNAR_REFRESH_MS
-  }
 }
+
 function applyCargoArrival(state: GameState, locationId: LocationId, cargoId: string, amount: number) {
   const cargo = CARGO.find(item => item.id === cargoId)
   if (!cargo) return
@@ -120,18 +113,6 @@ function applyCargoArrival(state: GameState, locationId: LocationId, cargoId: st
     if (market.cargo === cargoId) market.demand = clamp(market.demand - cargo.impact * amount, 0, 100)
     else market.demand = clamp(market.demand + recovery, 0, 100)
   }
-}
-function updateLunarOfferPrices(state: GameState) {
-  state.lunarOffers = state.lunarOffers.map(offer => {
-    if (offer.priceTrust === state.companyTrust && typeof offer.baseReward === 'number') return offer
-    const cargo = CARGO.find(item => item.name === offer.cargo)
-    const market = cargo ? state.cargoMarkets.find(m => m.locationId === 'selene_central' && m.cargo === cargo.id) : undefined
-    const factor = cargo && market ? cargoUnitPrice(cargo.base, market.demand) / cargo.base : 1
-    const routeScale = offer.durationSeconds <= 30 ? 1 : offer.durationSeconds <= 45 ? 1.05 : 1.1
-    const trustBase = lunarBasePrice(state.companyTrust)
-    const baseReward = Math.max(50, Math.round(trustBase * offer.packages * factor * routeScale))
-    return { ...offer, baseReward, priceTrust: state.companyTrust, reward: baseReward }
-  })
 }
 function updateMarkets(state:GameState, now:number) {
   for (const market of state.cargoMarkets) {
@@ -143,7 +124,8 @@ function updateMarkets(state:GameState, now:number) {
 }
 export function simulate(state:GameState, now=Date.now()): GameState {
   const next = structuredClone(state)
-  if (typeof next.lunarAutoDispatch !== 'boolean') next.lunarAutoDispatch = true
+  next.lunarAutoDispatch = true
+  next.lunarOffers = []
   ensureRocketGenerations(next)
   updateMarkets(next, now)
   refreshOffers(next, now)
@@ -164,22 +146,21 @@ export function simulate(state:GameState, now=Date.now()): GameState {
       if (voyage.offer.isTutorial) next.hasCompletedFirstVoyage = true
     }
   }
-  while (next.lunarDelivery && !next.lunarDelivery.resolved && now >= next.lunarDelivery.arrivesAt) {
+  if (!next.lunarDelivery || next.lunarDelivery.resolved) {
+    const offer = makeLunarOffer(next, false)
+    next.lunarDelivery = { id: id(), offer, arrivesAt: now + offer.durationSeconds * 1000, resolved: false }
+  }
+  // 到着時刻を基準に連続運行。アプリを閉じていた時間もまとめて精算する。
+  while (next.lunarDelivery && now >= next.lunarDelivery.arrivesAt) {
     const completed = next.lunarDelivery
     const completedAt = completed.arrivesAt
-    completed.resolved = true
     next.credits += completed.offer.reward
     next.companyTrust += 1
-    updateLunarOfferPrices(next)
     const lunarCargo = CARGO.find(c => c.name === completed.offer.cargo)
-    if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2 * completed.offer.packages)
+    if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2)
     ensureRocketGenerations(next)
-    if (!next.lunarAutoDispatch) break
-    const best = [...next.lunarOffers].sort((a,b)=>(b.reward-a.reward)||(a.durationSeconds-b.durationSeconds))[0]
-    if (!best) break
-    next.lunarOffers = next.lunarOffers.filter(o=>o.id!==best.id)
-    next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
-    next.lunarDelivery = {id:id(),offer:best,arrivesAt:completedAt+best.durationSeconds*1000,resolved:false}
+    const offer = makeLunarOffer(next, false)
+    next.lunarDelivery = { id: id(), offer, arrivesAt: completedAt + offer.durationSeconds * 1000, resolved: false }
   }
   ensureRocketGenerations(next)
   next.lastSimulatedAt = now
@@ -200,26 +181,6 @@ export function launchContract(state:GameState, offerId:string, rocketId:string)
   const success = isTutorial || Math.random() >= rocket.failureProbability
   next.voyages.push({id:id(),rocketId,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
   rocket.status='in_flight'
-  return next
-}
-export function startLunarDelivery(state:GameState, offerId:string):GameState {
-  if (state.lunarDelivery && !state.lunarDelivery.resolved) return state
-  const next=structuredClone(state); const offer=next.lunarOffers.find(o=>o.id===offerId); if(!offer) return state
-  next.lunarDelivery={id:id(),offer,arrivesAt:Date.now()+offer.durationSeconds*1000,resolved:false}
-  next.lunarOffers=next.lunarOffers.filter(o=>o.id!==offerId); next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
-  return next
-}
-export function setLunarAutoDispatch(state:GameState, enabled:boolean):GameState {
-  const next=structuredClone(state)
-  next.lunarAutoDispatch=enabled
-  if(enabled && (!next.lunarDelivery || next.lunarDelivery.resolved)) {
-    const best=[...next.lunarOffers].sort((a,b)=>(b.reward-a.reward)||(a.durationSeconds-b.durationSeconds))[0]
-    if(best) {
-      next.lunarOffers=next.lunarOffers.filter(o=>o.id!==best.id)
-      next.lunarOffers.push(makeLunarOffer(next,next.rockets.length===0))
-      next.lunarDelivery={id:id(),offer:best,arrivesAt:Date.now()+best.durationSeconds*1000,resolved:false}
-    }
-  }
   return next
 }
 export function buyRocket(state:GameState, location:LocationId, modelId:string):GameState {
