@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellRocket, simulate } from './game/engine'
+import { buyRocket, createNewGame, launchContract, operatingCost, rocketSalePrice, sellAllIdleRockets, sellRocket, simulate } from './game/engine'
 import { clearGameSave, hasSavedGame, loadGame, markTutorialSeen, saveGame, tutorialWasSeen } from './game/storage'
 import { CARGO, LOCATIONS } from './game/config'
 import type { GameState, LocationId, Voyage } from './game/types'
@@ -159,6 +159,7 @@ export default function App() {
   }
   const changeMarket = (location: LocationId) => { setMarket(location); setContractStep('cargo'); setSelectedOfferId(null); setSelectedRocketId(null) }
   const sell = (rocketId: string) => { const rocket = game.rockets.find(r => r.id === rocketId); if (!rocket) return; const price = rocketSalePrice(rocket); if (!window.confirm(`${rocket.name} を ${money(price)} CR で売却します。売却後は元に戻せません。よろしいですか？`)) return; act(sellRocket(game, rocketId), `${rocket.name} を ${money(price)} CR で売却しました。`) }
+  const sellAllIdle = () => { const idle = game.rockets.filter(r => r.status === 'idle'); if (!idle.length) return; const total = idle.reduce((sum, r) => sum + rocketSalePrice(r), 0); if (!window.confirm('待機中のロケット ' + idle.length + '機を一括売却し、合計 ' + money(total) + ' CR を受け取ります。運航中のロケットは対象外です。この操作は元に戻せません。よろしいですか？')) return; act(sellAllIdleRockets(game), '待機中のロケット ' + idle.length + '機を一括売却し、' + money(total) + ' CR を受け取りました。') }
   const purchase = (location: LocationId, modelId: import('./game/types').Rocket['model']) => { act(buyRocket(game, location, modelId), '新しいロケットを購入しました。'); if (tutorialStep === 5) setTutorialStep(6) }
   const formatLocation = (id: LocationId) => LOCATIONS[id]
   const resetSaveForDebug = () => {
@@ -183,7 +184,7 @@ export default function App() {
     </section>
 
     <section className="dashboard dashboard-four" aria-label="会社の概要">
-      <article className="metric-card"><span className="metric-icon">✦</span><span className="metric-label">会社の信用</span><strong>{game.companyTrust}<small> pt</small></strong></article>
+      <article className="metric-card"><span className="metric-icon">✦</span><span className="metric-label">会社の信用</span><strong>{Math.floor(game.companyTrust)}<small> pt</small></strong></article>
       <article className="metric-card"><span className="metric-icon">◈</span><span className="metric-label">保有ロケット</span><strong>{game.rockets.length}<small> 機</small></strong></article>
       <article className="metric-card"><span className="metric-icon">🚀</span><span className="metric-label">ロケット航行中</span><strong>{inFlightRockets.length}<small> 機</small></strong></article>
       <article className="metric-card"><span className="metric-icon">⌂</span><span className="metric-label">待機中</span><strong>{readyRockets.length}<small> 機</small></strong></article>
@@ -252,6 +253,7 @@ export default function App() {
       })()}</div></div>}
     </section>}
     {tab === 'rockets' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">YOUR FLEET</p><h3>ロケット管理・購入</h3></div><span className="contract-count">{game.rockets.length}機</span></div>
+      <div className="fleet-bulk-actions"><span>一括売却可能：{game.rockets.filter(r=>r.status==='idle' && (fleetLocation==='all'||r.locationId===fleetLocation)).length}機（運航中を除く）</span><button className="secondary-button" disabled={!game.rockets.some(r=>r.status==='idle' && (fleetLocation==='all'||r.locationId===fleetLocation))} onClick={sellAllIdle}>待機中を一括売却</button></div>
       <div className="fleet-location-filter" role="group" aria-label="表示する拠点"><button className={fleetLocation==='all'?'active':''} onClick={()=>setFleetLocation('all')}>すべて</button><button className={fleetLocation==='earth_freight_port'?'active':''} onClick={()=>setFleetLocation('earth_freight_port')}>地球側</button><button className={fleetLocation==='selene_central'?'active':''} onClick={()=>setFleetLocation('selene_central')}>月側</button></div>
       <div className="fleet-list">{game.rockets.filter(r=>fleetLocation==='all'||r.locationId===fleetLocation).map(r => <article className="fleet-row" key={r.id}><RocketVisual capacity={r.capacityCP} generation={r.modelGeneration} compact/><div className="fleet-row-main"><div className="fleet-row-heading"><strong>{r.name}</strong><span className={`fleet-status ${r.status==='idle'?'ready':'in-flight'}`}>{r.status === 'idle' ? '待機中' : '運航中'}</span></div><span className="fleet-row-location">{formatLocation(r.locationId)}</span><div className="fleet-row-stats"><span><b>{r.capacityCP}</b> CP</span><span>事故 {Math.round(r.failureProbability*100)}%</span><span>{r.travelSeconds}秒</span><span>売却 {money(rocketSalePrice(r))} CR</span></div></div><button className="fleet-sale-button" aria-label={`${r.name}を${money(rocketSalePrice(r))} CRで売却`} disabled={r.status !== 'idle'} onClick={()=>sell(r.id)}>売却</button></article>)}</div>
       <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると上位世代が解放されます。購入条件は世代ごとに段階的に上がります。</p>
