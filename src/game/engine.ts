@@ -43,6 +43,14 @@ function ensureRocketGenerations(state:GameState) {
     state.rocketMarketVersion=2
   }
   if(typeof state.unlockedRocketGeneration!=='number') state.unlockedRocketGeneration=-1
+  // セーブデータ移行時も各世代の市場モデルは最大3種類に制限する。
+  const generationCounts = new Map<number, number>()
+  state.rocketMarket = state.rocketMarket.filter(model => {
+    const count = generationCounts.get(model.generation) ?? 0
+    if (count >= 3) return false
+    generationCounts.set(model.generation, count + 1)
+    return true
+  })
   // 購入資格を得た世代だけを初回生成。生成済み世代は保存して再抽選しない。
   while(rocketTrustRequirement(state.unlockedRocketGeneration+1)<=state.companyTrust) {
     const generation=state.unlockedRocketGeneration+1
@@ -153,7 +161,7 @@ export function simulate(state:GameState, now=Date.now()): GameState {
     const completedDelivery = next.lunarDelivery as NonNullable<GameState['lunarDelivery']>
     const completedAt: number = completedDelivery.arrivesAt
     next.credits += completedDelivery.offer.reward
-    next.companyTrust += 1
+    next.companyTrust = Math.round((next.companyTrust + 0.1) * 10) / 10
     const lunarCargo = CARGO.find(c => c.name === completedDelivery.offer.cargo)
     if (lunarCargo) applyCargoArrival(next, 'selene_central', lunarCargo.id, 2)
     ensureRocketGenerations(next)
@@ -194,6 +202,14 @@ export function buyRocket(state:GameState, location:LocationId, modelId:string):
 
 export const ROCKET_RESALE_PER_CP = 100
 export const rocketSalePrice = (rocket: Rocket) => rocket.capacityCP * ROCKET_RESALE_PER_CP
+export function sellAllIdleRockets(state: GameState): GameState {
+  const next = structuredClone(state)
+  const idle = next.rockets.filter(rocket => rocket.status === 'idle')
+  if (idle.length === 0) return state
+  next.credits += idle.reduce((sum, rocket) => sum + rocketSalePrice(rocket), 0)
+  next.rockets = next.rockets.filter(rocket => rocket.status !== 'idle')
+  return next
+}
 export function sellRocket(state: GameState, rocketId: string): GameState {
   const next = structuredClone(state)
   const rocket = next.rockets.find(r => r.id === rocketId)
