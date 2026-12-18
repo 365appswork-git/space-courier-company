@@ -590,3 +590,8 @@ footer { padding: 15px 4px 0; }
   .offer-numbers small,.contract-breakdown span,.demand-heading span,.demand-scale,
   .contract-list-toolbar,.contract-list-toolbar label { font-size: 12px; }
 }
+
+.fleet-bulk-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:9px 11px;border:1px solid #65738a66;border-radius:10px;background:#101e30;color:#b9c6d3;font-size:12px}
+.fleet-bulk-actions .secondary-button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:12px}
+.fleet-bulk-actions .secondary-button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:420px){.fleet-bulk-actions{align-items:flex-start;flex-direction:column}.fleet-bulk-actions .secondary-button{width:100%}}
