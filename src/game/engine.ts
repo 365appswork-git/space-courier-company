@@ -202,12 +202,14 @@ export function buyRocket(state:GameState, location:LocationId, modelId:string):
 
 export const ROCKET_RESALE_PER_CP = 100
 export const rocketSalePrice = (rocket: Rocket) => rocket.capacityCP * ROCKET_RESALE_PER_CP
-export function sellAllIdleRockets(state: GameState): GameState {
+export function sellAllIdleRockets(state: GameState, rocketIds?: string[]): GameState {
   const next = structuredClone(state)
-  const idle = next.rockets.filter(rocket => rocket.status === 'idle')
+  const selected = rocketIds ? new Set(rocketIds) : null
+  const idle = next.rockets.filter(rocket => rocket.status === 'idle' && (!selected || selected.has(rocket.id)))
   if (idle.length === 0) return state
   next.credits += idle.reduce((sum, rocket) => sum + rocketSalePrice(rocket), 0)
-  next.rockets = next.rockets.filter(rocket => rocket.status !== 'idle')
+  const soldIds = new Set(idle.map(rocket => rocket.id))
+  next.rockets = next.rockets.filter(rocket => !soldIds.has(rocket.id))
   return next
 }
 export function sellRocket(state: GameState, rocketId: string): GameState {
