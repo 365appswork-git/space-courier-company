@@ -134,6 +134,7 @@ export default function App() {
   useEffect(() => { saveGame(game) }, [game])
   useEffect(() => { if (tutorialStep === 3 && game.hasCompletedFirstVoyage) setTutorialStep(4) }, [game.hasCompletedFirstVoyage, tutorialStep])
   useEffect(() => { if (tutorialStep === 5) document.querySelector('.tutorial-purchase-target')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }, [tutorialStep])
+  useEffect(() => { if (tutorialStep === 1) { setTab('contracts'); setContractStep('cargo'); window.setTimeout(() => document.querySelector('.cargo-choice.guided-target')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120) } }, [tutorialStep])
   const activeVoyages = game.voyages.filter(v => !v.resolved)
   const activeLunar = game.lunarDelivery && !game.lunarDelivery.resolved ? game.lunarDelivery : null
   const readyRockets = game.rockets.filter(r => r.status === 'idle')
