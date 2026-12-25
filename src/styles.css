@@ -1,0 +1,639 @@
+:root {
+  font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  color: #f4f0e6;
+  background: #0d1728;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: radial-gradient(ellipse at 80% 5%, #263754 0, #111e32 35%, #0b1423 78%); }
+button { font: inherit; }
+.app-shell { width: min(100% - 36px, 760px); margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom)); }
+.topbar { display: flex; align-items: center; gap: 14px; margin: 8px 0 30px; }
+.brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #b98b50; border-radius: 50%; color: #e8b66d; font-size: 23px; }
+.eyebrow { margin: 0 0 8px; color: #d2a76c; font-size: 10px; letter-spacing: .19em; font-weight: 700; }
+h1 { margin: 0; font-size: clamp(15px, 3vw, 18px); letter-spacing: .04em; }
+.welcome-panel { position: relative; overflow: hidden; min-height: 360px; padding: clamp(28px, 7vw, 54px); border: 1px solid #65738a66; border-radius: 22px; background: linear-gradient(130deg, #24344aee, #17263bee 58%, #18283aee); box-shadow: 0 24px 70px #0005; }
+.welcome-panel::after { content: ""; position: absolute; width: 210px; height: 210px; right: -42px; top: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e6d5a9, #8b9298 65%, #505e70); box-shadow: 0 0 65px #b5c6d044; opacity: .82; }
+.orbit { position: absolute; z-index: 1; right: -82px; top: 90px; width: 300px; height: 90px; border: 1px solid #e2c18a66; border-radius: 50%; transform: rotate(-24deg); }
+.orbit-two { right: -55px; top: 122px; width: 250px; height: 70px; transform: rotate(18deg); border-color: #9eb2c655; }
+.welcome-panel > :not(.orbit) { position: relative; z-index: 2; }
+.welcome-panel h2 { margin: 20px 0 14px; font-size: clamp(27px, 6vw, 42px); line-height: 1.45; letter-spacing: .04em; }
+.intro { max-width: 390px; color: #c6cfda; font-size: 14px; line-height: 1.9; }
+.status-card { display: flex; justify-content: space-between; align-items: center; max-width: 280px; margin-top: 28px; padding: 13px 16px; border: 1px solid #8795a466; border-radius: 12px; background: #0b1726a8; }
+.status-label { display: block; margin-bottom: 5px; color: #9eacbd; font-size: 10px; }
+.status-card strong { font-size: 14px; }
+.status-dot { width: 9px; height: 9px; border-radius: 50%; background: #d4a45f; box-shadow: 0 0 12px #d4a45f; }
+.dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.metric-card { display: grid; grid-template-columns: 28px 1fr; align-items: center; gap: 4px 10px; padding: 18px; border: 1px solid #64748b55; border-radius: 16px; background: #17263bba; }
+.metric-icon { grid-row: span 2; color: #e1b574; font-size: 20px; }
+.metric-label { color: #aab7c6; font-size: 11px; }
+.metric-card strong { font-size: 22px; }
+.metric-card small { color: #c4a779; font-size: 11px; }
+.next-step { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px; border: 1px solid #64748b55; border-radius: 16px; background: #17263b88; }
+.next-step h3 { margin: 0 0 8px; font-size: 16px; }
+.next-step p:last-child { margin: 0; color: #aeb9c7; font-size: 12px; line-height: 1.8; }
+.next-arrow { color: #d5ad74; font-size: 28px; }
+footer { padding: 26px 4px 0; color: #8290a2; font-size: 10px; letter-spacing: .08em; }
+footer span { float: right; }
+@media (max-width: 460px) {
+  .app-shell { width: min(100% - 24px, 760px); }
+  .welcome-panel { min-height: 390px; }
+  .welcome-panel::after { width: 150px; height: 150px; right: -48px; top: 24px; }
+  .orbit { right: -110px; }
+  .dashboard { gap: 8px; }
+  .metric-card { padding: 14px 10px; }
+  footer span { display: block; float: none; margin-top: 7px; }
+}
+.compact { min-height: 270px; }
+.tabs,.market-switch { display:flex; gap:8px; margin:16px 0; }
+.tabs button,.market-switch button { flex:1; border:1px solid #65738a88; border-radius:12px; padding:12px 8px; background:#17263b; color:#c7d1dc; cursor:pointer; font-size:12px; }
+.tabs button.selected,.market-switch button.active { border-color:#d5ad74; color:#f4d6a7; background:#26364b; }
+.notice { margin:14px 0; padding:12px 14px; border-left:2px solid #d5ad74; background:#17263b99; color:#d7c5a8; font-size:12px; }
+.content-panel,.activity-panel { margin:16px 0; padding:20px; border:1px solid #64748b55; border-radius:16px; background:#17263bba; }
+.section-heading,.offer-top,.offer-numbers,.action-row { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+.section-heading h3,.activity-panel h3 { margin:0; font-size:18px; }
+.small-muted { color:#9eacbd; font-size:11px; line-height:1.8; }
+.offer-card { margin:12px 0; padding:16px; border:1px solid #71809655; border-radius:13px; background:#0d1a2a99; }
+.offer-card strong { font-size:13px; }
+.offer-top { align-items:flex-start; }
+.pill { white-space:nowrap; border:1px solid #b88e5b88; border-radius:99px; padding:4px 9px; color:#e8c18b; font-size:10px; }
+.route { margin:12px 0; color:#e9e3d7; font-size:13px; }
+.route span { padding:0 8px; color:#d5ad74; }
+.offer-numbers { justify-content:flex-start; flex-wrap:wrap; gap:18px; margin:14px 0; }
+.offer-numbers small { display:block; margin-bottom:4px; color:#9eacbd; font-size:10px; }
+.offer-numbers b { color:#f2d4a4; font-size:15px; }
+.primary-button { margin-top:10px; border:1px solid #c59b65; border-radius:10px; padding:10px 14px; background:#a87943; color:#fff8eb; cursor:pointer; font-size:12px; }
+.primary-button:disabled { opacity:.4; cursor:not-allowed; }
+.action-row { justify-content:flex-start; flex-wrap:wrap; }
+.warning-text { color:#e4b27b; font-size:11px; }
+.success-text { color:#9bd0a6; font-size:12px; }
+.running { border-color:#d5ad74; }
+.activity-line { color:#cbd5df; font-size:12px; }
+@media(max-width:460px) { .content-panel,.activity-panel { padding:14px; } .tabs button { font-size:11px; padding:11px 3px; } .market-switch button { font-size:10px; } }
+
+
+/* Dashboard and live operation visuals */
+.dashboard-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.metric-word { font-size: 15px !important; letter-spacing: .02em; }
+.operations-overview { margin: 18px 0; padding: 20px; border: 1px solid #64748b66; border-radius: 18px; background: linear-gradient(145deg, #1a2b40ed, #111f31ed); box-shadow: 0 14px 36px #0002; }
+.live-indicator { display: inline-flex; align-items: center; gap: 7px; color: #a9d5ad; font-size: 10px; letter-spacing: .12em; }
+.live-indicator i { width: 7px; height: 7px; border-radius: 50%; background: #8bc99b; box-shadow: 0 0 10px #8bc99b; animation: live-pulse 1.8s ease-in-out infinite; }
+.empty-operations { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 18px; border: 1px dashed #71809677; border-radius: 13px; background: #0d1a2a77; }
+.empty-operations > span { color: #d5ad74; font-size: 27px; }
+.empty-operations strong { color: #e8e1d5; font-size: 13px; }
+.empty-operations p { margin: 5px 0 0; color: #9eacbd; font-size: 11px; line-height: 1.7; }
+.live-operation { margin-top: 15px; padding: 14px; border: 1px solid #b58c5d66; border-radius: 14px; background: #0c1929b8; }
+.live-operation-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.live-operation-heading strong { font-size: 12px; }
+.flight-visual { position: relative; overflow: hidden; height: 116px; margin: 13px 0 7px; border: 1px solid #53677d55; border-radius: 12px; background: radial-gradient(ellipse at 50% 45%, #293f59 0, #172b42 55%, #102033 100%); }
+.flight-stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #e9dfc9; opacity: .75; }
+.flight-stars i:nth-child(1) { left: 17%; top: 23%; }
+.flight-stars i:nth-child(2) { left: 39%; top: 68%; }
+.flight-stars i:nth-child(3) { left: 63%; top: 19%; }
+.flight-stars i:nth-child(4) { left: 81%; top: 55%; }
+.flight-stars i:nth-child(5) { left: 28%; top: 83%; }
+.flight-route { position: absolute; left: 8%; right: 8%; top: 32px; height: 34px; border-top: 1px dashed #d9bd8c88; border-radius: 50%; }
+.route-planet { position: absolute; top: -10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 9px; color: #fff4df; box-shadow: 0 0 18px #9ab0c344; }
+.route-planet.earth { left: -8px; background: radial-gradient(circle at 35% 30%, #9dc5c2, #426d82 62%, #263e58); }
+.route-planet.moon { right: -8px; background: radial-gradient(circle at 35% 30%, #e6dfca, #9299a0 65%, #596475); color: #243144; }
+.flight-ship { position: absolute; z-index: 2; top: 21px; left: 10%; width: 55px; height: 55px; animation: ship-cruise 5s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px #e9b66c77); }
+.ship-flame { transform-origin: 20px 35px; animation: flame-flicker .22s ease-in-out infinite alternate; }
+.flight-progress,.lunar-progress-track { overflow: hidden; height: 4px; border-radius: 99px; background: #52647a77; }
+.flight-progress span,.lunar-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b98a53, #f0d29a); transition: width .8s linear; }
+.flight-caption { display: flex; justify-content: space-between; gap: 8px; margin-top: 7px; color: #aebccc; font-size: 9px; }
+.flight-caption b { color: #f0d29a; font-size: 10px; }
+.lunar-operation .route { margin-bottom: 10px; }
+.lunar-operation .small-muted { margin-bottom: 0; }
+.outcome-banner { display: flex; align-items: center; gap: 13px; margin: 14px 0; padding: 14px 17px; border-radius: 14px; animation: outcome-arrive .55s cubic-bezier(.2,.8,.2,1) both; }
+.outcome-success { border: 1px solid #8eb99b88; background: linear-gradient(100deg, #1d443d, #18352f); }
+.outcome-failure { border: 1px solid #c9826e88; background: linear-gradient(100deg, #4a2b30, #30232d); }
+.outcome-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 50%; font-size: 22px; }
+.outcome-success .outcome-icon { color: #f1d69e; background: #b1d5a322; animation: success-glow 1.8s ease-in-out infinite; }
+.outcome-failure .outcome-icon { color: #f0a08b; background: #e49b8822; animation: failure-shake .45s ease-in-out 2; }
+.outcome-banner strong { font-size: 13px; }
+.outcome-banner p { margin: 4px 0 0; color: #c2cbd1; font-size: 11px; }
+@keyframes ship-cruise { from { transform: translateX(0) translateY(4px) rotate(-8deg); } to { transform: translateX(min(48vw, 260px)) translateY(-5px) rotate(8deg); } }
+@keyframes flame-flicker { from { opacity: .65; transform: scaleX(.8); } to { opacity: 1; transform: scaleX(1.25); } }
+@keyframes live-pulse { 50% { opacity: .4; box-shadow: 0 0 2px #8bc99b; } }
+@keyframes outcome-arrive { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes success-glow { 50% { box-shadow: 0 0 17px #e7c98a66; } }
+@keyframes failure-shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+@media(max-width: 560px) {
+  .dashboard-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operations-overview { padding: 15px; }
+  .flight-visual { height: 108px; }
+  .flight-caption { font-size: 8px; }
+  .flight-caption b { font-size: 9px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .live-indicator i,.flight-ship,.ship-flame,.outcome-banner,.outcome-icon { animation: none !important; }
+}
+
+
+/* Mobile-first dashboard refinement */
+.app-shell { width: min(100% - 28px, 760px); padding-top: max(18px, env(safe-area-inset-top)); }
+.topbar { margin: 4px 0 16px; }
+.company-summary { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; padding:16px 18px; border:1px solid #65738a77; border-radius:16px; background:linear-gradient(120deg,#24364d,#17263b); }
+.company-summary .eyebrow { margin-bottom:4px; font-size:11px; }
+.funds-label { color:#c5cfda; font-size:14px; }
+.company-summary > strong { color:#f4d6a5; font-size:clamp(23px,6vw,30px); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.company-summary > strong small { font-size:14px; }
+.dashboard { margin:12px 0; gap:9px; }
+.metric-card { min-height:88px; padding:14px; }
+.metric-label { font-size:13px; line-height:1.45; }
+.metric-card strong { font-size:27px; }
+.metric-word { font-size:18px !important; }
+.operations-overview { margin:14px 0; padding:16px; }
+.section-heading h3,.activity-panel h3 { font-size:20px; }
+.live-operation-heading strong { font-size:14px; }
+.empty-operations strong { font-size:14px; }
+.empty-operations p,.small-muted { font-size:13px; }
+.offer-card { padding:17px; }
+.offer-card strong { font-size:15px; }
+.route { font-size:15px; }
+.offer-numbers small { font-size:12px; }
+.offer-numbers b { font-size:17px; }
+.primary-button { min-height:44px; padding:11px 16px; font-size:14px; }
+.tabs button,.market-switch button { min-height:46px; font-size:14px; }
+.notice { font-size:14px; line-height:1.6; }
+.pill { font-size:11px; }
+.flight-ship { top:21px; left:8%; width:55px; height:55px; transform:translateX(-50%); animation:none; transition:left .8s linear; }
+.flight-route { left:8%; right:8%; }
+.flight-progress,.lunar-progress-track,.rover-progress { height:6px; }
+.flight-caption { font-size:11px; }
+.flight-caption b { font-size:12px; }
+.rover-visual { position:relative; overflow:hidden; height:112px; margin:13px 0 8px; border:1px solid #65738a66; border-radius:12px; background:linear-gradient(#1a2c42 0 60%,#9a896e 61%,#665d51 100%); }
+.rover-sky i { position:absolute; width:3px; height:3px; border-radius:50%; background:#f2e4c6; }
+.rover-sky i:nth-child(1) { left:18%; top:20%; }.rover-sky i:nth-child(2) { left:68%; top:28%; }.rover-sky i:nth-child(3) { left:84%; top:12%; }
+.rover-horizon { position:absolute; left:-5%; right:-5%; bottom:26px; height:28px; border-top:2px solid #d5c19a88; border-radius:50%; }
+.rover-vehicle { position:absolute; z-index:2; bottom:20px; left:8%; width:58px; height:48px; transform:translateX(-50%); transition:left .8s linear; filter:drop-shadow(0 4px 4px #1118); }
+.rover-progress { position:absolute; left:8%; right:8%; bottom:9px; overflow:hidden; border-radius:99px; background:#354456; }
+.rover-progress span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#b98a53,#f0d29a); transition:width .8s linear; }
+@media(max-width:560px) {
+ .app-shell { width:calc(100% - 24px); }
+ .topbar { gap:10px; margin-bottom:12px; }
+ .brand-mark { width:40px; height:40px; }
+ .dashboard-four { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .metric-card { min-height:84px; padding:13px 12px; }
+ .operations-overview { padding:13px; }
+ .content-panel { padding:14px; }
+ .tabs button { font-size:13px; }
+ .flight-visual { height:112px; }
+}
+
+/* Contract price breakdown and per-rocket profitability */
+.contract-breakdown { display:grid; gap:8px; margin:14px 0; padding:13px; border:1px solid #65738a66; border-radius:11px; background:#17263b88; }
+.contract-breakdown > div,.rocket-choice-values > div { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+.contract-breakdown span,.rocket-choice-values span { color:#aebccc; font-size:12px; }
+.contract-breakdown strong { color:#e9d6b7; font-size:13px; text-align:right; }
+.contract-breakdown .contract-total { color:#f4d6a5; font-size:17px; }
+.rocket-choice-heading { margin:17px 0 8px; color:#f0d29a; font-size:14px; font-weight:700; }
+.rocket-choice-list { display:grid; gap:10px; }
+.rocket-choice { padding:13px; border:1px solid #71809666; border-radius:12px; background:#17263b99; }
+.rocket-choice-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.rocket-choice-top strong { font-size:14px; }
+.rocket-choice-top span { color:#aebccc; font-size:11px; text-align:right; }
+.rocket-choice-values { display:grid; gap:7px; margin:12px 0 4px; }
+.rocket-choice-values b { color:#e9d6b7; font-size:13px; text-align:right; }
+.rocket-choice-values .net-profit { padding-top:8px; border-top:1px solid #65738a66; }
+.rocket-choice-values .net-profit b { color:#f4d6a5; font-size:16px; }
+.rocket-choice .primary-button { width:100%; }
+@media(max-width:420px) {
+ .rocket-choice-top { align-items:flex-start; flex-direction:column; }
+ .rocket-choice-top span { text-align:left; }
+ .contract-breakdown span,.rocket-choice-values span { font-size:11px; }
+}
+
+
+.auto-dispatch-control { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0 18px; padding:13px 14px; border:1px solid #65738a66; border-radius:12px; background:#0d1a2a99; }
+.auto-dispatch-control > div { min-width:0; }
+.auto-dispatch-control strong { color:#f0d29a; font-size:13px; }
+.auto-dispatch-control .small-muted { margin:5px 0 0; }
+.auto-dispatch-control .primary-button { flex:0 0 auto; margin:0; }
+.auto-dispatch-control .auto-enabled { border-color:#9bbf9d; background:#42694e; }
+@media(max-width:420px) { .auto-dispatch-control { align-items:flex-start; flex-direction:column; } .auto-dispatch-control .primary-button { width:100%; } }
+
+.demand-panel{margin:14px 0;padding:12px;border:1px solid #65738a66;border-radius:11px;background:#17263b88}.demand-heading,.demand-scale{display:flex;justify-content:space-between;align-items:center;gap:8px}.demand-heading span{color:#aebccc;font-size:12px}.demand-heading strong{color:#f4d6a5;font-size:13px}.demand-track{overflow:hidden;height:10px;margin:9px 0 5px;border-radius:99px;background:#52647a77}.demand-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b98a53,#e7c98a)}.demand-scale{color:#9eacbd;font-size:10px}
+
+/* Step-by-step contract flow */
+.wizard-progress{display:flex;align-items:center;gap:10px;margin:18px 0 22px}.wizard-progress>div{display:flex;align-items:center;gap:8px;color:#8796a8;font-size:13px}.wizard-progress>div b{display:grid;place-items:center;width:28px;height:28px;border:1px solid #71809688;border-radius:50%;font-size:13px}.wizard-progress>div.current{color:#f3d5a2;font-weight:700}.wizard-progress>div.current b,.wizard-progress>div.done b{border-color:#d5ad74;background:#a87943;color:#fff}.wizard-progress>div.done{color:#c4d1dc}.wizard-progress>i{height:1px;flex:1;background:#65738a88}
+.wizard-intro{margin:12px 0 16px}.wizard-intro strong{font-size:16px}.wizard-intro p{margin:6px 0;color:#aebccc;font-size:13px;line-height:1.8}
+.cargo-choice-list{display:grid;gap:11px}.cargo-choice{display:block;width:100%;padding:15px;text-align:left;color:#f4f0e6;border:1px solid #71809677;border-radius:14px;background:linear-gradient(145deg,#1a2b40,#101e30);cursor:pointer}.cargo-choice:focus-visible,.rocket-select-card:focus-visible,.secondary-button:focus-visible,.back-link:focus-visible{outline:3px solid #e6bd7f;outline-offset:3px}.cargo-choice-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.cargo-choice-head strong{font-size:16px}.cargo-choice-head span{color:#f0d29a;font-size:12px;white-space:nowrap}.cargo-choice .demand-heading{margin-top:5px}.cargo-choice-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #65738a55}.cargo-choice-foot span,.cargo-choice small{color:#aebccc;font-size:12px}.cargo-choice-foot b{color:#f4d6a5;font-size:18px}.cargo-choice small{display:block;margin-top:7px}
+.back-link{border:0;padding:8px 0;background:none;color:#f0d29a;font-size:13px;cursor:pointer}.selected-cargo-summary{display:grid;gap:5px;margin:10px 0 18px;padding:14px;border:1px solid #b88e5b77;border-radius:12px;background:#24364b}.selected-cargo-summary span,.selected-cargo-summary div{color:#bdc8d3;font-size:12px}.selected-cargo-summary strong{font-size:17px;color:#f4d6a5}
+.rocket-select-card{width:100%;padding:14px;text-align:left;color:#f4f0e6;border:1px solid #71809677;border-radius:13px;background:#0d1a2a99;cursor:pointer}.rocket-select-card.chosen{border:2px solid #d5ad74;background:#26364b}.rocket-select-card .rocket-choice-values{grid-template-columns:1fr 1fr;gap:9px 14px}.rocket-select-card .rocket-choice-values>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.rocket-card-select{display:block;margin-top:12px;color:#f0d29a;font-size:13px;font-weight:700}.empty-choice{padding:18px;border:1px dashed #9a815f88;border-radius:12px}.empty-choice strong{font-size:14px}.empty-choice p{color:#aebccc;font-size:12px;line-height:1.7}
+.launch-confirm{margin-top:18px;padding:16px;border:1px solid #d5ad74aa;border-radius:14px;background:linear-gradient(145deg,#24364b,#15263a)}.launch-confirm h4{margin:0 0 13px;font-size:17px}.launch-confirm>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #65738a55}.launch-confirm>div span{color:#aebccc;font-size:12px}.launch-confirm>div b{text-align:right;font-size:13px}.launch-confirm .launch-net{margin-top:5px;border-bottom:0}.launch-confirm .launch-net b{color:#f4d6a5;font-size:17px}.launch-button{width:100%;min-height:50px;font-size:15px}
+.secondary-button{min-height:42px;padding:9px 13px;border:1px solid #9cabbc88;border-radius:10px;background:#26384e;color:#e7edf2;font-size:13px;cursor:pointer}.secondary-button:disabled{opacity:.45;cursor:not-allowed}.rocket-sale-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #65738a55}.rocket-sale-row>div{display:grid;gap:3px}.rocket-sale-row span,.rocket-sale-row small{color:#aebccc;font-size:11px}.rocket-sale-row strong{color:#f4d6a5;font-size:17px}
+@media(max-width:420px){.wizard-progress{gap:6px}.wizard-progress>div{gap:5px;font-size:11px}.wizard-progress>div b{width:25px;height:25px}.cargo-choice{padding:13px}.rocket-sale-row{align-items:flex-start;flex-direction:column}.rocket-sale-row .secondary-button{width:100%}}
+
+
+/* Keep the live operations panel compact while allowing the fleet list to scroll. */
+.operations-overview {
+  max-height: 620px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8e795d #17263b;
+}
+.operations-overview .section-heading {
+  position: sticky;
+  top: -1px;
+  z-index: 3;
+  padding: 2px 0 12px;
+  background: linear-gradient(145deg, #1a2b40, #17263b);
+}
+@media(max-width:560px) {
+  .operations-overview { max-height: 570px; }
+}
+
+
+/* Contract market visual hierarchy */
+.contract-scene{position:relative;overflow:hidden;height:170px;margin:14px 0 18px;border:1px solid #7e91a566;border-radius:15px;background:radial-gradient(ellipse at 50% 30%,#29415c,#111f33 72%);box-shadow:inset 0 0 28px #07111f88}
+.contract-scene>svg{display:block;width:100%;height:100%}
+.contract-scene-caption{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;gap:8px;color:#d5dce3;font-size:9px;letter-spacing:.08em;text-shadow:0 1px 5px #07111f}
+.contract-scene-caption b{color:#f0d29a;font-size:10px}
+.contract-count{padding:6px 9px;border:1px solid #8192a566;border-radius:99px;color:#b9c7d5;font-size:11px;white-space:nowrap}
+.contract-list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 10px;color:#c8d2dc;font-size:12px}
+.contract-list-toolbar label{display:flex;align-items:center;gap:7px;color:#9eacbd;font-size:11px}
+.contract-list-toolbar select{max-width:140px;border:1px solid #75869b88;border-radius:9px;padding:8px 26px 8px 9px;background:#1b2c41;color:#f2eee5;font:inherit}
+.cargo-choice{position:relative;display:block;width:100%;text-align:left;padding:15px 16px;border:1px solid #71809666;border-radius:14px;background:linear-gradient(140deg,#1b2d42,#101e30);color:#f4f0e6;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}
+.cargo-choice:hover{border-color:#d5ad74;transform:translateY(-1px);background:linear-gradient(140deg,#243a52,#14243a)}
+.cargo-choice:focus-visible{outline:2px solid #f0d29a;outline-offset:3px}
+.cargo-choice-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.cargo-choice-head>span:last-child{color:#e6c28e;font-size:11px;white-space:nowrap}
+.cargo-title{display:flex;align-items:center;gap:11px;min-width:0}
+.cargo-title strong{font-size:15px}
+.cargo-mark{flex:0 0 44px;width:44px;height:44px;padding:3px;color:#e3bd83;filter:drop-shadow(0 2px 5px #0003)}
+.demand-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:#aebccc;font-size:11px}
+.demand-heading strong{color:#e8d6b7;font-size:12px;font-variant-numeric:tabular-nums}
+.demand-heading .demand-high{color:#9bd0a6}
+.demand-heading .demand-low{color:#e5a18b}
+.demand-track{height:7px;border-radius:99px;background:#52647a88;overflow:hidden}
+.demand-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9a7650,#e8c18b);box-shadow:0 0 9px #d5ad7444}
+.cargo-choice-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 9px}
+.cargo-choice-metrics>div{display:grid;gap:4px;padding:10px 11px;border:1px solid #6e809344;border-radius:10px;background:#0a172688}
+.cargo-choice-metrics span{color:#9eacbd;font-size:10px}
+.cargo-choice-metrics b{color:#f4d6a5;font-size:15px;font-variant-numeric:tabular-nums}
+.cargo-choice-metrics small{font-size:10px;color:#c5b18e}
+.cargo-choice>small{display:block;margin-top:9px;color:#9eacbd;font-size:10px}
+@media(max-width:460px){.contract-scene{height:140px}.contract-list-toolbar{align-items:flex-start;flex-direction:column}.contract-list-toolbar label{width:100%;justify-content:space-between}.contract-list-toolbar select{max-width:none;flex:1}.cargo-choice{padding:13px}.cargo-mark{width:39px;height:39px;flex-basis:39px}.cargo-title strong{font-size:14px}}
+
+
+/* Illustrated rocket cards */
+.rocket-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 88px;min-height:118px;padding:5px 8px;border:1px solid #788da455;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#314a62,#101d2d 76%);color:#e9d2aa}
+.rocket-visual svg{display:block;width:70px;height:91px;overflow:visible;filter:drop-shadow(0 3px 4px #0006)}
+.rocket-visual>span{font-size:10px;font-weight:800;letter-spacing:.08em;color:#e8c58f}
+.rocket-visual.compact{flex-basis:72px;min-height:91px}
+.rocket-visual.compact svg{width:54px;height:67px}
+.rocket-visual.compact>span{font-size:9px}
+.rocket-choice-visual-row{display:flex;align-items:center;gap:13px;margin-bottom:13px}
+.rocket-choice-top{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:5px}
+.rocket-choice-top strong{font-size:16px}
+.rocket-choice-top span{color:#f0d29a;font-size:12px}
+.rocket-choice-top small{color:#aebccc;font-size:10px}
+.rocket-select-card .rocket-choice-values{margin:0;padding:11px 0 2px;border-top:1px solid #65738a55}
+.rocket-market-heading{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rocket-market-heading>div:last-child{flex:1;min-width:0}
+.rocket-market-heading .offer-top{align-items:flex-start;flex-direction:column;gap:7px}
+.rocket-market-heading .small-muted{margin:6px 0 0}
+.fleet-card-heading{display:flex;align-items:center;gap:12px}
+.fleet-card-heading .rocket-visual{flex-basis:64px;min-height:84px}
+.fleet-card-heading .offer-top{flex:1;min-width:0;margin:0}
+.fleet-card-heading .offer-top strong{font-size:15px}
+@media(max-width:420px){.rocket-visual{flex-basis:76px;min-height:106px}.rocket-visual svg{width:62px;height:80px}.rocket-choice-visual-row{gap:10px}.rocket-market-heading{gap:10px}.rocket-market-heading .rocket-visual{flex-basis:70px}.fleet-card-heading .rocket-visual{flex-basis:58px;min-height:78px}}
+
+/* Compact fleet dispatch: keep the selected ship and launch control in reach. */
+.tabs {
+  position: sticky;
+  top: max(0px, env(safe-area-inset-top));
+  z-index: 10;
+  padding: 6px 0;
+  background: linear-gradient(180deg, #101d2ff5 75%, #101d2f00);
+  backdrop-filter: blur(12px);
+}
+.rocket-choice-list {
+  display: grid;
+  gap: 7px;
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px 3px 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #8e795d #17263b;
+}
+.rocket-choice-list.has-selection { padding-bottom: 132px; }
+.rocket-select-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 76px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: #111f31;
+}
+.rocket-select-card.chosen {
+  border: 2px solid #d5ad74;
+  padding: 7px 10px;
+  background: #24364b;
+}
+.rocket-choice-visual { flex: 0 0 49px; }
+.rocket-choice-visual .rocket-visual.compact {
+  min-height: 60px;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+}
+.rocket-choice-visual .rocket-visual.compact svg { width: 36px; height: 46px; }
+.rocket-choice-visual .rocket-visual.compact > span { font-size: 8px; }
+.rocket-choice-details { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.rocket-choice-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.rocket-choice-name strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.rocket-choice-name > b { flex: 0 0 auto; color: #f0d29a; font-size: 11px; }
+.rocket-choice-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
+.rocket-choice-values > span { display: grid; gap: 2px; color: #9eacbd; font-size: 9px; }
+.rocket-choice-values b { overflow: hidden; color: #e9d6b7; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.rocket-select-card .rocket-card-select { margin: 0; color: #d7c5a8; font-size: 10px; white-space: nowrap; }
+.rocket-select-card.chosen .rocket-card-select { color: #f4d6a5; }
+.launch-confirm {
+  position: fixed;
+  z-index: 20;
+  right: 12px;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(736px, calc(100% - 24px));
+  margin: 0 auto;
+  padding: 12px 14px;
+  border: 1px solid #d5ad74;
+  border-radius: 14px;
+  background: #17283df5;
+  box-shadow: 0 12px 38px #0009;
+  backdrop-filter: blur(14px);
+}
+.launch-confirm-copy { display: grid; flex: 1; min-width: 0; gap: 4px; }
+.launch-confirm-copy strong { overflow: hidden; color: #f4d6a5; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.launch-confirm-copy span { color: #c4cfda; font-size: 10px; line-height: 1.45; }
+.launch-confirm .launch-button { flex: 0 0 auto; width: auto; min-height: 46px; margin: 0; padding: 9px 16px; font-size: 13px; }
+.fleet-location-filter { display: flex; gap: 7px; margin: 12px 0; }
+.fleet-location-filter button { flex: 1; min-height: 39px; border: 1px solid #65738a88; border-radius: 10px; background: #17263b; color: #c7d1dc; cursor: pointer; font: inherit; font-size: 12px; }
+.fleet-location-filter button.active { border-color: #d5ad74; background: #26364b; color: #f4d6a7; }
+.fleet-list { display: grid; gap: 7px; margin: 10px 0 22px; }
+.fleet-row { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border: 1px solid #64748b66; border-radius: 12px; background: #101e30; }
+.fleet-row > .rocket-visual.compact { flex: 0 0 42px; min-height: 54px; padding: 0; border: 0; background: transparent; }
+.fleet-row > .rocket-visual.compact svg { width: 32px; height: 40px; }
+.fleet-row > .rocket-visual.compact > span { font-size: 7px; }
+.fleet-row-main { flex: 1; min-width: 0; }
+.fleet-row-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fleet-row-heading > strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.fleet-status { flex: 0 0 auto; padding: 3px 7px; border-radius: 99px; font-size: 9px; }
+.fleet-status.ready { background: #34513e; color: #b7dbb9; }
+.fleet-status.in-flight { background: #55452e; color: #f0d29a; }
+.fleet-row-location { display: block; margin-top: 2px; color: #aebccc; font-size: 10px; }
+.fleet-row-stats { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; color: #c4cfda; font-size: 9px; }
+.fleet-row-stats b { color: #f0d29a; }
+.fleet-sale-button { flex: 0 0 auto; min-height: 36px; padding: 6px 9px; border: 1px solid #9cabbc66; border-radius: 9px; background: #26384e; color: #e7edf2; cursor: pointer; font: inherit; font-size: 10px; }
+.fleet-sale-button:disabled { opacity: .4; cursor: not-allowed; }
+.fleet-location-filter button:focus-visible,.fleet-sale-button:focus-visible,.launch-button:focus-visible { outline: 3px solid #e6bd7f; outline-offset: 2px; }
+@media(max-width: 560px) {
+  .tabs { gap: 5px; }
+  .tabs button { min-height: 42px; padding: 8px 3px; font-size: 12px; }
+  .rocket-choice-list { max-height: 42vh; }
+  .rocket-choice-list.has-selection { padding-bottom: 126px; }
+  .rocket-select-card { gap: 7px; min-height: 70px; padding: 7px; }
+  .rocket-select-card.chosen { padding: 6px; }
+  .rocket-choice-visual { flex-basis: 39px; }
+  .rocket-choice-values { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+  .rocket-choice-values > span { display: inline; font-size: 9px; white-space: nowrap; }
+  .rocket-choice-values b { margin-left: 3px; font-size: 9px; }
+  .rocket-select-card .rocket-card-select { font-size: 9px; }
+  .launch-confirm { align-items: stretch; flex-direction: column; gap: 8px; padding: 10px 12px; }
+  .launch-confirm-copy { gap: 3px; }
+  .launch-confirm-copy strong { font-size: 12px; }
+  .launch-confirm-copy span { font-size: 9px; }
+  .launch-confirm .launch-button { width: 100%; min-height: 42px; }
+  .fleet-row { gap: 7px; padding: 7px; }
+  .fleet-row-stats { gap: 3px 7px; font-size: 8px; }
+  .fleet-sale-button { padding: 5px 7px; font-size: 9px; }
+}
+
+
+.contract-count{display:none}
+.contract-scene{height:184px;margin:14px 0 18px;border:1px solid #71889b88;border-radius:16px;background:radial-gradient(ellipse at 50% 35%,#314c68 0%,#1a2d45 56%,#101d30 100%);box-shadow:inset 0 0 34px #07111f99,0 8px 22px #050d1880}
+.contract-scene>svg{width:100%;height:100%;padding:3px 8px 14px;filter:drop-shadow(0 3px 5px #07111f55)}
+.contract-scene-caption{bottom:8px;left:14px;right:14px;align-items:center;color:#c2d0da;font-size:8px;letter-spacing:.1em}
+.contract-scene-caption b{font-size:10px;letter-spacing:.04em;color:#f2d4a2}
+.tutorial-guide{position:relative;margin:14px 0;padding:18px 20px 16px;border:1px solid #d6b17c;border-radius:15px;background:linear-gradient(145deg,#2b4057,#182a40);box-shadow:0 10px 28px #050d1880;color:#f4f0e6}
+.tutorial-guide-top{display:flex;justify-content:space-between;gap:12px;color:#e6c38e;font-size:10px;font-weight:800;letter-spacing:.12em}
+.tutorial-guide-progress{height:4px;margin:10px 0 13px;border-radius:99px;background:#66778a88;overflow:hidden}
+.tutorial-guide-progress i{display:block;height:100%;border-radius:inherit;background:#e7bd7e;transition:width .25s ease}
+.tutorial-guide h3{margin:0 0 7px;color:#f4d6a5;font-size:18px}
+.tutorial-guide p{margin:0 0 13px;color:#d0d9e1;font-size:13px;line-height:1.75}
+.tutorial-guide>button:not(.tutorial-close){min-height:39px;padding:8px 15px;border:1px solid #e5c18b;border-radius:9px;background:#d9b27a;color:#18283b;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.tutorial-guide>button.tutorial-skip{margin-left:8px;border-color:#8c9bad;background:#263a50;color:#d8e0e7}
+.tutorial-guide .tutorial-close{position:absolute;top:11px;right:12px;width:26px;height:26px;border:0;background:transparent;color:#c4cfda;font-size:21px;cursor:pointer}
+@media(max-width:460px){.contract-scene{height:148px}.contract-scene-caption{font-size:6px}.contract-scene-caption b{font-size:8px}.tutorial-guide{padding:15px}.tutorial-guide h3{font-size:16px}.tutorial-guide p{font-size:12px}}
+
+/* Guided onboarding and modal contract dispatch */
+.tutorial-click-blocker{position:fixed;inset:0;z-index:55;background:#050b14a8;backdrop-filter:blur(1px)}
+.tabs.tutorial-tab-focus{z-index:76}
+.tutorial-guide{position:fixed;z-index:80;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100% - 24px));margin:0;box-shadow:0 18px 55px #000b}
+.tutorial-guide .tutorial-close{display:none}
+.guided-target{position:relative!important;z-index:70!important;box-shadow:0 0 0 3px #f4d08b,0 0 24px 8px #f0bd6b99!important;animation:guided-pulse 1.1s ease-in-out infinite alternate}
+@keyframes guided-pulse{from{outline:0 solid #f4d08b66;filter:brightness(1)}to{outline:5px solid #f4d08b00;filter:brightness(1.22)}}
+.contract-modal-backdrop{position:fixed;z-index:65;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#050b14c9;backdrop-filter:blur(5px)}
+.contract-modal{width:min(720px,100%);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:18px;border:1px solid #d5ad74;border-radius:18px;background:linear-gradient(145deg,#1b2d43,#101d30);box-shadow:0 24px 80px #000b}
+.contract-modal .launch-confirm{position:sticky;z-index:3;right:auto;bottom:0;left:auto;width:100%;margin-top:16px}
+.contract-modal .rocket-choice-list{max-height:34vh}
+@media(max-width:560px){.tutorial-guide{bottom:max(10px,env(safe-area-inset-bottom));padding:15px}.contract-modal{padding:14px}.contract-modal .rocket-choice-list{max-height:31vh}}
+
+/* Keep the final tutorial instruction clear of the launch control. */
+.tutorial-guide-launch{top:max(10px,env(safe-area-inset-top));bottom:auto;max-height:30dvh;overflow-y:auto}
+@media(max-width:560px){.tutorial-guide-launch{top:max(8px,env(safe-area-inset-top));max-height:27dvh;padding:12px}.tutorial-guide-launch p{margin:7px 0}}
+
+
+/* Make the active tutorial target unmistakable. */
+.guided-target{z-index:75!important;box-shadow:0 0 0 3px #ffe2a6,0 0 18px 7px #ffc66dcc,0 0 38px 14px #f0a94d88!important;animation:guided-pulse-strong .72s ease-in-out infinite alternate!important}
+@keyframes guided-pulse-strong{from{outline:0 solid #ffe2a688;filter:brightness(1.08) saturate(1.05)}to{outline:6px solid #ffe2a600;filter:brightness(1.55) saturate(1.35);box-shadow:0 0 0 4px #ffe2a6,0 0 26px 12px #ffc66dee,0 0 48px 18px #f0a94dbb}}
+
+
+/* Readability pass: raise small labels and supporting text across every screen. */
+body { font-size: 16px; }
+.eyebrow { font-size: 12px; }
+.small-muted,.wizard-intro p,.empty-operations p,.warning-text,.success-text { font-size: 14px; line-height: 1.65; }
+.pill,.live-indicator,.contract-count,.fleet-status { font-size: 12px; }
+.offer-numbers small,.demand-heading,.contract-list-toolbar,.contract-list-toolbar label { font-size: 13px; }
+.contract-scene-caption,.contract-scene-caption b { font-size: 11px; }
+.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small { font-size: 12px; }
+.rocket-choice-values > span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,.fleet-sale-button { font-size: 12px; }
+.rocket-choice-name strong,.rocket-choice-name > b,.rocket-select-card .rocket-card-select { font-size: 14px; }
+.launch-confirm-copy span { font-size: 12px; line-height: 1.55; }
+.tutorial-guide-top { font-size: 12px; }
+.tutorial-guide p { font-size: 15px; line-height: 1.75; }
+.tutorial-guide>button:not(.tutorial-close) { font-size: 14px; min-height: 44px; }
+.flight-caption,.flight-caption b { font-size: 12px; }
+@media(max-width:560px) {
+  body { font-size: 16px; }
+  .app-shell { width: calc(100% - 24px); }
+  .eyebrow { font-size: 12px; }
+  .funds-label,.metric-label,.notice,.small-muted,.wizard-intro p,.empty-operations p { font-size: 14px; }
+  .tabs button,.market-switch button { min-height: 48px; padding: 10px 5px; font-size: 14px; line-height: 1.35; }
+  .section-heading h3,.activity-panel h3 { font-size: 20px; }
+  .offer-card strong,.live-operation-heading strong,.empty-operations strong { font-size: 15px; }
+  .offer-numbers small,.demand-heading,.contract-list-toolbar,.contract-list-toolbar label { font-size: 13px; }
+  .offer-numbers b,.cargo-choice-metrics b { font-size: 17px; }
+  .pill,.live-indicator,.contract-count,.fleet-status { font-size: 12px; }
+  .cargo-choice-head strong,.rocket-choice-top strong,.rocket-choice-name strong { font-size: 16px; }
+  .cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small { font-size: 12px; }
+  .rocket-choice-values > span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,.fleet-sale-button { font-size: 12px; }
+  .rocket-select-card .rocket-card-select { font-size: 13px; }
+  .launch-confirm-copy strong { font-size: 14px; }
+  .launch-confirm-copy span { font-size: 12px; }
+  .fleet-row { gap: 9px; padding: 9px; }
+  .fleet-row-stats { gap: 5px 9px; }
+  .flight-caption,.flight-caption b { font-size: 12px; }
+  .tutorial-guide { padding: 17px; }
+  .tutorial-guide h3 { font-size: 18px; }
+  .tutorial-guide p { font-size: 15px; line-height: 1.7; }
+  .tutorial-guide>button:not(.tutorial-close) { min-height: 44px; font-size: 14px; }
+  .contract-scene-caption,.contract-scene-caption b { font-size: 9px; }
+}
+
+
+/* Dense layout pass: reduce decorative whitespace while retaining readable type and touch targets. */
+.app-shell { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.topbar { margin: 2px 0 10px; gap: 9px; }
+.brand-mark { width: 38px; height: 38px; font-size: 20px; }
+.company-summary { margin-bottom: 9px; padding: 11px 14px; border-radius: 13px; }
+.dashboard { margin: 8px 0; gap: 7px; }
+.metric-card { min-height: 72px; padding: 10px 12px; gap: 3px 8px; border-radius: 12px; }
+.next-step { padding: 14px 16px; gap: 12px; }
+.tabs,.market-switch { gap: 6px; margin: 9px 0; }
+.tabs button,.market-switch button { min-height: 44px; padding: 8px 5px; border-radius: 10px; }
+.notice { margin: 9px 0; padding: 9px 11px; }
+.content-panel,.activity-panel { margin: 9px 0; padding: 13px; border-radius: 13px; }
+.section-heading h3,.activity-panel h3 { font-size: 18px; }
+.section-heading { gap: 7px; }
+.eyebrow { margin-bottom: 4px; letter-spacing: .14em; }
+.small-muted { font-size: 13px; line-height: 1.55; }
+.offer-card { margin: 8px 0; padding: 11px 12px; border-radius: 11px; }
+.offer-top { gap: 7px; }
+.offer-numbers { gap: 10px 14px; margin: 9px 0; }
+.offer-numbers small { margin-bottom: 2px; }
+.route { margin: 7px 0; }
+.demand-panel { margin: 8px 0; padding: 9px 10px; }
+.demand-track { height: 8px; margin: 6px 0 4px; }
+.cargo-choice-list { gap: 7px; }
+.cargo-choice { padding: 10px 12px; border-radius: 11px; }
+.cargo-choice-head { margin-bottom: 7px; gap: 7px; }
+.cargo-choice-metrics { gap: 6px; margin: 7px 0 5px; }
+.cargo-choice-metrics>div { gap: 2px; padding: 7px 8px; border-radius: 8px; }
+.cargo-choice-foot { margin-top: 7px; padding-top: 6px; }
+.cargo-choice>small { margin-top: 5px; }
+.contract-list-toolbar { margin: 9px 0 6px; }
+.wizard-progress { gap: 7px; margin: 10px 0 13px; }
+.wizard-progress>div b { width: 24px; height: 24px; }
+.wizard-intro { margin: 8px 0 10px; }
+.wizard-intro p { margin: 4px 0; line-height: 1.55; }
+.rocket-choice-list { gap: 7px; }
+.rocket-select-card { padding: 10px; border-radius: 11px; }
+.rocket-choice-visual-row { gap: 9px; margin-bottom: 8px; }
+.rocket-select-card .rocket-choice-values { padding: 7px 0 0; }
+.rocket-choice-values { gap: 3px 8px; }
+.rocket-choice-heading { margin: 10px 0 6px; }
+.fleet-row { padding: 7px 9px; gap: 8px; }
+.fleet-row-stats { margin-top: 3px; }
+.operations-overview { margin: 9px 0; padding: 11px; border-radius: 13px; }
+.empty-operations { margin-top: 9px; padding: 11px; gap: 9px; }
+.live-operation { margin-top: 9px; padding: 10px; border-radius: 11px; }
+.flight-visual { height: 94px; margin: 8px 0 5px; }
+.outcome-banner { margin: 8px 0; padding: 10px 12px; }
+.primary-button { margin-top: 7px; }
+.action-row { gap: 7px; }
+footer { padding: 15px 4px 0; }
+@media(max-width:560px) {
+  .app-shell { width: calc(100% - 20px); }
+  .topbar { margin-bottom: 8px; }
+  .company-summary { padding: 10px 12px; }
+  .metric-card { min-height: 68px; padding: 9px 10px; }
+  .tabs,.market-switch { margin: 7px 0; gap: 5px; }
+  .tabs button,.market-switch button { min-height: 44px; padding: 7px 3px; font-size: 13px; }
+  .content-panel,.activity-panel { padding: 11px; }
+  .offer-card { padding: 10px; }
+  .offer-numbers { gap: 8px 12px; }
+  .cargo-choice { padding: 9px 10px; }
+  .cargo-choice-head { margin-bottom: 6px; }
+  .cargo-choice-metrics { margin: 6px 0 4px; gap: 5px; }
+  .cargo-choice-metrics>div { padding: 6px 7px; }
+  .cargo-choice-foot { margin-top: 6px; padding-top: 5px; }
+  .operations-overview { padding: 10px; }
+  .live-operation { padding: 9px; }
+  .flight-visual { height: 88px; }
+  .small-muted { line-height: 1.5; }
+  .fleet-row { padding: 6px 8px; }
+  .fleet-row-stats { gap: 3px 7px; }
+}
+/* Keep secondary information compact, but never below a legible mobile size. */
+.small-muted,.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small,
+.rocket-choice-values>span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,
+.offer-numbers small,.contract-breakdown span,.demand-heading span,.demand-scale,
+.contract-list-toolbar,.contract-list-toolbar label { font-size: 12px; }
+.cargo-choice-head strong,.rocket-choice-top strong,.rocket-choice-name strong { font-size: 15px; }
+.cargo-choice-foot b,.offer-numbers b { font-size: 16px; }
+@media(max-width:560px) {
+  .small-muted,.cargo-choice-metrics span,.cargo-choice-metrics small,.cargo-choice>small,
+  .rocket-choice-values>span,.rocket-choice-values b,.fleet-row-location,.fleet-row-stats,
+  .offer-numbers small,.contract-breakdown span,.demand-heading span,.demand-scale,
+  .contract-list-toolbar,.contract-list-toolbar label { font-size: 12px; }
+}
+
+.fleet-bulk-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:9px 11px;border:1px solid #65738a66;border-radius:10px;background:#101e30;color:#b9c6d3;font-size:12px}
+.fleet-bulk-actions .secondary-button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:12px}
+.fleet-bulk-actions .secondary-button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:420px){.fleet-bulk-actions{align-items:flex-start;flex-direction:column}.fleet-bulk-actions .secondary-button{width:100%}}
+
+
+/* Clear, paired unit-price presentation for contract selection and confirmation. */
+.cargo-choice-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0 7px; }
+.cargo-choice-metrics>div { min-height:64px; align-content:center; padding:9px 11px; }
+.cargo-choice-metrics span { font-size:12px; letter-spacing:.01em; }
+.cargo-choice-metrics b { font-size:17px; line-height:1.25; }
+.cargo-choice>small { margin-top:7px; }
+.selected-cargo-prices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:4px 0; }
+.selected-cargo-prices>span { display:flex; flex-direction:column; gap:3px; padding:8px 9px; border:1px solid #71809655; border-radius:8px; background:#101e30; }
+.selected-cargo-prices b { color:#f4d6a5; font-size:14px; }
+@media(max-width:420px) {
+ .cargo-choice-metrics { gap:7px; }
+ .cargo-choice-metrics>div { padding:8px; }
+ .cargo-choice-metrics b { font-size:16px; }
+ .selected-cargo-prices { gap:6px; }
+ .selected-cargo-prices>span { padding:7px; }
+ .selected-cargo-prices b { font-size:13px; }
+}
+
+
+/* Launch confirmation: emphasize the decision metric and keep supporting facts compact. */
+.launch-confirm { align-items:center; gap:14px; padding:12px 14px; }
+.launch-confirm-copy { gap:7px; }
+.launch-confirm-copy strong { font-size:14px; }
+.launch-profit { display:flex; align-items:baseline; gap:9px; padding:5px 0 7px; border-bottom:1px solid #65738a66; }
+.launch-profit span { color:#c4cfda; font-size:12px; }
+.launch-profit b { color:#f4d6a5; font-size:21px; line-height:1.2; }
+.launch-details { display:flex; flex-wrap:wrap; gap:4px 14px; }
+.launch-details span { color:#c4cfda; font-size:11px; white-space:nowrap; }
+.launch-details b { color:#f1e7d5; font-size:11px; }
+.launch-confirm .launch-button { min-width:145px; min-height:48px; padding:9px 13px; font-size:14px; white-space:nowrap; }
+@media(max-width:560px) {
+ .launch-confirm { align-items:stretch; gap:8px; padding:10px 12px; }
+ .launch-confirm-copy { gap:5px; }
+ .launch-confirm-copy strong { font-size:13px; }
+ .launch-profit { padding:3px 0 5px; }
+ .launch-profit b { font-size:19px; }
+ .launch-details { gap:3px 12px; }
+ .launch-details span,.launch-details b { font-size:11px; }
+ .launch-confirm .launch-button { width:100%; min-height:46px; font-size:14px; }
+}
