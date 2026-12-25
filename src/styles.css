@@ -595,3 +595,22 @@ footer { padding: 15px 4px 0; }
 .fleet-bulk-actions .secondary-button{flex:0 0 auto;min-height:38px;padding:7px 11px;font-size:12px}
 .fleet-bulk-actions .secondary-button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:420px){.fleet-bulk-actions{align-items:flex-start;flex-direction:column}.fleet-bulk-actions .secondary-button{width:100%}}
+
+
+/* Clear, paired unit-price presentation for contract selection and confirmation. */
+.cargo-choice-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0 7px; }
+.cargo-choice-metrics>div { min-height:64px; align-content:center; padding:9px 11px; }
+.cargo-choice-metrics span { font-size:12px; letter-spacing:.01em; }
+.cargo-choice-metrics b { font-size:17px; line-height:1.25; }
+.cargo-choice>small { margin-top:7px; }
+.selected-cargo-prices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:4px 0; }
+.selected-cargo-prices>span { display:flex; flex-direction:column; gap:3px; padding:8px 9px; border:1px solid #71809655; border-radius:8px; background:#101e30; }
+.selected-cargo-prices b { color:#f4d6a5; font-size:14px; }
+@media(max-width:420px) {
+ .cargo-choice-metrics { gap:7px; }
+ .cargo-choice-metrics>div { padding:8px; }
+ .cargo-choice-metrics b { font-size:16px; }
+ .selected-cargo-prices { gap:6px; }
+ .selected-cargo-prices>span { padding:7px; }
+ .selected-cargo-prices b { font-size:13px; }
+}
