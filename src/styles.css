@@ -614,3 +614,26 @@ footer { padding: 15px 4px 0; }
  .selected-cargo-prices>span { padding:7px; }
  .selected-cargo-prices b { font-size:13px; }
 }
+
+
+/* Launch confirmation: emphasize the decision metric and keep supporting facts compact. */
+.launch-confirm { align-items:center; gap:14px; padding:12px 14px; }
+.launch-confirm-copy { gap:7px; }
+.launch-confirm-copy strong { font-size:14px; }
+.launch-profit { display:flex; align-items:baseline; gap:9px; padding:5px 0 7px; border-bottom:1px solid #65738a66; }
+.launch-profit span { color:#c4cfda; font-size:12px; }
+.launch-profit b { color:#f4d6a5; font-size:21px; line-height:1.2; }
+.launch-details { display:flex; flex-wrap:wrap; gap:4px 14px; }
+.launch-details span { color:#c4cfda; font-size:11px; white-space:nowrap; }
+.launch-details b { color:#f1e7d5; font-size:11px; }
+.launch-confirm .launch-button { min-width:145px; min-height:48px; padding:9px 13px; font-size:14px; white-space:nowrap; }
+@media(max-width:560px) {
+ .launch-confirm { align-items:stretch; gap:8px; padding:10px 12px; }
+ .launch-confirm-copy { gap:5px; }
+ .launch-confirm-copy strong { font-size:13px; }
+ .launch-profit { padding:3px 0 5px; }
+ .launch-profit b { font-size:19px; }
+ .launch-details { gap:3px 12px; }
+ .launch-details span,.launch-details b { font-size:11px; }
+ .launch-confirm .launch-button { width:100%; min-height:46px; font-size:14px; }
+}
