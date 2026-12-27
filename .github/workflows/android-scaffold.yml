@@ -37,8 +37,13 @@ jobs:
       - name: Build web assets
         run: npm run build
 
-      - name: Add Android platform
-        run: npx cap add android
+      - name: Add or update Android platform
+        run: |
+          if [ -d android ]; then
+            npx cap sync android
+          else
+            npx cap add android
+          fi
 
       - name: Sync web assets
         run: npx cap sync android
