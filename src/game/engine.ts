@@ -185,7 +185,7 @@ export function launchContract(state:GameState, offerId:string, rocketId:string)
   const isTutorial = !next.hasCompletedFirstVoyage && !next.voyages.some(v => v.offer.isTutorial)
   const voyageOffer = { ...offer, cargoCP, total, remaining, advance, isTutorial, durationSeconds: rocket.travelSeconds }
   const success = isTutorial || Math.random() >= rocket.failureProbability
-  next.voyages.push({id:id(),rocketId,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
+  next.voyages.push({id:id(),rocketId,rocketName:rocket.name,rocketGeneration:rocket.modelGeneration,rocketCapacityCP:rocket.capacityCP,offer:voyageOffer,arrivesAt:Date.now()+rocket.travelSeconds*1000,success,resolved:false})
   rocket.status='in_flight'
   return next
 }
