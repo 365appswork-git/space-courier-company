@@ -323,7 +323,15 @@ export default function App() {
       <div className="section-heading"><div><p className="eyebrow">LIVE OPERATIONS</p><h3>現在の運航状況</h3></div><span className="live-indicator"><i/> LIVE</span></div>
       {activeVoyages.length === 0 && !activeLunar && <div className="empty-operations"><span>✧</span><div><strong>現在、進行中の配送はありません</strong><p>契約市場から次の輸送ミッションを選びましょう。</p></div></div>}
       {activeVoyages.map(v => <article className="live-operation" key={v.id}>
-        <div className="live-operation-heading"><strong>🚀 {game.rockets.find(r => r.id === v.rocketId)?.name ?? 'ロケット'} · {cargoNames[v.offer.cargo] ?? v.offer.cargo}</strong><span className="pill">ロケット便</span></div>
+        <div className="live-operation-heading">
+          <div className="live-operation-title"><strong>🚀 {v.rocketName ?? game.rockets.find(r => r.id === v.rocketId)?.name ?? 'ロケット'}</strong><span>{cargoNames[v.offer.cargo] ?? v.offer.cargo}</span></div>
+          <span className="pill">航行中</span>
+        </div>
+        <div className="live-operation-meta" aria-label="運航情報">
+          <span>機体：第{v.rocketGeneration ?? 1}世代</span>
+          {v.rocketCapacityCP != null && <span>積載：{v.rocketCapacityCP} CP</span>}
+          <span>報酬残額：{money(v.offer.remaining)} CR</span>
+        </div>
         <RocketFlight voyage={v} highlight={tutorialStep===3}/>
       </article>)}
       {activeLunar && <article className="live-operation lunar-operation">
