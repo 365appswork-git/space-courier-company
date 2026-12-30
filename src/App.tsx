@@ -117,8 +117,7 @@ function VoyageOutcome({ voyage }: { voyage: Voyage }) {
     <span className="outcome-icon" aria-hidden="true">{voyage.success ? '✦' : '⚠'}</span>
     <div className="outcome-copy">
       <strong>{voyage.success ? '輸送ミッション成功！' : '緊急事故発生｜ロケットを喪失'}</strong>
-      <p>{voyage.success ? `${cargoName}を無事に届けました。` : '航行中に事故が発生しました。対象の機体を確認してください。'}</p>
-      <div className="outcome-rocket">
+      <p>{voyage.success ? `${cargoName}を無事に届けました。` : '航行中に事故が発生しました。対象の機体を確認してください。'}</p>      <div className="outcome-rocket">
         {voyage.rocketCapacityCP ? <RocketVisual capacity={voyage.rocketCapacityCP} generation={voyage.rocketGeneration ?? 1} compact/> : <span className="outcome-rocket-placeholder">🚀</span>}
         <div><span className="outcome-meta-label">対象ロケット</span><b>{rocketName}</b><span className="outcome-route">{LOCATIONS[voyage.offer.origin]} → {LOCATIONS[voyage.offer.destination]}</span><span className="outcome-cargo">輸送物資：{cargoName}</span></div>
       </div>
@@ -237,8 +236,7 @@ export default function App() {
       {tutorialStep === 3 && <><h3>3. 月基地へ航行中</h3><p>ロケットは宇宙を航行し、到着すると荷物を月基地へ届けます。下の「現在の運航状況」で航行中の様子や残り時間を確認できます。到着を待たずに、次へ進んでも大丈夫です。</p><button onClick={()=>setTutorialStep(4)}>次へ →</button><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 4 && <><h3>4. ロケット購入タブへ進もう</h3><p>月基地に到着すると契約額の残り2/3が会社資金に加算されます。出発時の前金1/3と合わせ、契約額から運航費を引いた分が利益です。次は画面上部の「ロケット購入」タブを押して、新しい機体を見てみましょう。</p><p className="tutorial-hint">光っている「ロケット購入」を押してください。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 5 && <><h3>5. ロケットを購入しよう</h3><p>ロケット購入欄には性能や価格の異なる機体が並びます。価格と積載量を確認し、「地球側に配置」を押して新しいロケットを購入しましょう。機体が増えると、複数の輸送を同時に進められます。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep === 6 && <><h3>チュートリアル完了！</h3><p>地球側にロケットが配置されましたので、先ほど行ったと同様に契約市場で物資を選択しロケットを飛ばしましょう。これでチュートリアルは終了です。</p><button onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
+      {tutorialStep === 6 && <><h3>チュートリアル完了！</h3><p>地球側にロケットが配置されましたので、先ほど行ったと同様に契約市場で物資を選択しロケットを飛ばしましょう。これでチュートリアルは終了です。</p><button onClick={finishTutorial}>チュートリアルを終了</button></>}      {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
     </aside>}
 
     {latestOutcome && <VoyageOutcome key={latestOutcome.id} voyage={latestOutcome}/>}
@@ -310,7 +308,7 @@ export default function App() {
           </article>)}</div> : <div className="empty-choice rocket-market-empty"><strong>条件に合うロケットがありません</strong><p>世代フィルターを変更するか、検索キーワードを消してみてください。</p><button className="secondary-button" onClick={()=>{setRocketGenerationFilter('all');setRocketSearch('')}}>絞り込みを解除</button></div>}
         </>
       })()}
-<div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
+<div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button>
     </section>}
 
     {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">AUTOMATIC LUNAR INCOME</p><h3>月面小口配送・自動収入</h3></div><span className="pill">自動運行中</span></div>
@@ -345,4 +343,3 @@ export default function App() {
     <footer>宇宙運送会社、はじめました <span>— EARTH · MOON · BEYOND</span></footer>
   </main>
 }
-
