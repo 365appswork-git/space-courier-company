@@ -754,3 +754,17 @@ footer { padding: 15px 4px 0; }
   .outcome-failure .outcome-copy>strong { font-size:13px; }
   .outcome-rocket { gap:8px; padding:8px; }
 }
+
+
+/* Live operations: identify the ship and its cargo before the flight animation. */
+.live-operation-title { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.live-operation-title strong { overflow-wrap:anywhere; color:#f3e7d3; font-size:14px; }
+.live-operation-title>span { color:#aebccc; font-size:12px; }
+.live-operation-meta { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:8px; color:#c5d0dc; font-size:11px; }
+.live-operation-meta span { padding:4px 7px; border:1px solid #65738a55; border-radius:6px; background:#18283a; }
+@media(max-width:560px) {
+  .live-operation-heading { align-items:flex-start; }
+  .live-operation-title strong { font-size:14px; }
+  .live-operation-title>span { font-size:12px; }
+  .live-operation-meta { gap:5px; font-size:11px; }
+}
