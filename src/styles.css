@@ -730,3 +730,27 @@ footer { padding: 15px 4px 0; }
 .cargo-choice-head .cargo-choice-cta { display:inline-flex; align-items:center; gap:5px; padding:7px 9px; border:1px solid #c89e6c99; border-radius:8px; background:#3a342b; color:#ffe2b5; font-size:12px; font-weight:800; }
 .cargo-choice-head .cargo-choice-cta b { font-size:15px; }
 .cargo-choice:focus-visible .cargo-choice-cta,.cargo-choice:hover .cargo-choice-cta { background:#59452f; border-color:#e6bd7f; }
+
+
+/* Incident report: make the affected rocket unmistakable. */
+.outcome-banner { align-items:flex-start; gap:14px; padding:16px; }
+.outcome-failure { border:1px solid #f07868cc; background:linear-gradient(115deg,#542b32,#2b202b 78%); box-shadow:inset 4px 0 #e66f5e,0 10px 30px #0003; }
+.outcome-failure .outcome-icon { flex-basis:42px; height:42px; color:#fff0e8; background:#c94e42; font-size:24px; font-weight:900; box-shadow:0 0 20px #e66f5e55; }
+.outcome-copy { flex:1; min-width:0; }
+.outcome-banner strong { display:block; font-size:14px; line-height:1.5; }
+.outcome-failure .outcome-copy>strong { color:#ffd1c6; font-size:15px; }
+.outcome-rocket { display:flex; align-items:center; gap:12px; margin-top:13px; padding:10px; border:1px solid #d88a7a66; border-radius:11px; background:#170f1880; }
+.outcome-rocket .rocket-visual { flex-basis:58px; min-height:74px; padding:3px; }
+.outcome-rocket .rocket-visual svg { width:42px; height:51px; }
+.outcome-rocket .rocket-visual>span { font-size:8px; }
+.outcome-rocket>div:last-child { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.outcome-meta-label { color:#e7a99b; font-size:10px; font-weight:700; letter-spacing:.06em; }
+.outcome-rocket b { overflow-wrap:anywhere; color:#fff0e8; font-size:15px; }
+.outcome-route,.outcome-cargo { color:#c8b9ba; font-size:11px; }
+.outcome-rocket-placeholder { display:grid; place-items:center; flex:0 0 58px; min-height:60px; font-size:28px; }
+@media(max-width:420px) {
+  .outcome-banner { gap:9px; padding:12px; }
+  .outcome-banner strong { font-size:13px; }
+  .outcome-failure .outcome-copy>strong { font-size:13px; }
+  .outcome-rocket { gap:8px; padding:8px; }
+}
