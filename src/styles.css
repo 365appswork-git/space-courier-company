@@ -768,3 +768,51 @@ footer { padding: 15px 4px 0; }
   .live-operation-title>span { font-size:12px; }
   .live-operation-meta { gap:5px; font-size:11px; }
 }
+
+
+/* Prioritize rocket purchases; keep fleet administration available on demand. */
+.fleet-management {
+  margin: 10px 0 14px;
+  border: 1px solid #65738a88;
+  border-radius: 11px;
+  background: #142338;
+  overflow: hidden;
+}
+.fleet-management > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 13px;
+  color: #e8d7b9;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+.fleet-management > summary::-webkit-details-marker { display: none; }
+.fleet-management > summary::after {
+  content: "＋";
+  display: grid;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border-radius: 7px;
+  background: #263b51;
+  color: #f1d09b;
+  font-size: 17px;
+}
+.fleet-management[open] > summary::after { content: "－"; }
+.fleet-management > summary:focus-visible {
+  outline: 3px solid #f0d3a2;
+  outline-offset: -3px;
+}
+.fleet-management .fleet-bulk-actions { margin: 0 10px 9px; }
+.fleet-management .fleet-location-filter,
+.fleet-management .fleet-list { margin-right: 10px; margin-left: 10px; }
+.fleet-management .fleet-list { padding-bottom: 10px; }
+@media(max-width:560px) {
+  .fleet-management > summary { min-height: 50px; padding: 10px 11px; }
+}
