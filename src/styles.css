@@ -690,3 +690,37 @@ footer { padding: 15px 4px 0; }
   .tabs { top:0; margin-top:7px; }
   .contract-scene { height:104px; margin:7px 0 10px; }
 }
+
+
+/* Rocket market: searchable generation filters and compact purchase catalog. */
+.rocket-market-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:14px 0 10px; }
+.rocket-market-count { display:flex; flex-direction:column; gap:3px; color:#dce5ed; font-size:13px; }
+.rocket-market-count strong { color:#f4dfbd; font-size:15px; }
+.rocket-market-count span { color:#9fb0bf; font-size:11px; }
+.rocket-market-toolbar input { width:min(52%,290px); min-height:42px; padding:9px 12px; border:1px solid #52677b; border-radius:9px; background:#101e2d; color:#f5f0e6; font:inherit; font-size:13px; }
+.rocket-market-toolbar input::placeholder { color:#8192a1; }
+.rocket-generation-filter { display:flex; gap:7px; overflow-x:auto; padding:3px 1px 9px; margin-bottom:8px; scrollbar-width:thin; }
+.rocket-generation-filter button { flex:0 0 auto; display:flex; align-items:center; gap:7px; min-height:38px; padding:7px 12px; border:1px solid #40566c; border-radius:9px; background:#182a3e; color:#c8d3dd; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.rocket-generation-filter button.active { border-color:#e4bd83; background:#4b3b2a; color:#ffe6bd; }
+.rocket-generation-filter button small { display:inline-grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:10px; background:#0d1a29; color:#b8c7d2; font-size:10px; }
+.rocket-market-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; }
+.rocket-market-card { min-width:0; margin:0; padding:12px; }
+.rocket-market-card .rocket-market-heading { gap:10px; }
+.rocket-market-card .rocket-visual { width:64px; flex:0 0 64px; }
+.rocket-market-card .rocket-visual svg { width:58px; height:76px; }
+.rocket-market-card .offer-top { align-items:flex-start; flex-wrap:wrap; gap:5px; }
+.rocket-market-card .offer-top strong { font-size:14px; }
+.rocket-market-card .small-muted { font-size:11px; line-height:1.45; }
+.rocket-market-card .offer-numbers { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:9px 0; }
+.rocket-market-card .offer-numbers>div { min-width:0; }
+.rocket-market-card .offer-numbers b { font-size:12px; overflow-wrap:anywhere; }
+.rocket-market-card .action-row { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.rocket-market-card .action-row button { min-width:0; padding:9px 5px; font-size:11px; }
+.rocket-market-empty { margin-top:10px; text-align:center; }
+.rocket-market-empty .secondary-button { margin-top:8px; }
+@media(max-width:620px) {
+  .rocket-market-toolbar { align-items:stretch; flex-direction:column; }
+  .rocket-market-toolbar input { width:100%; box-sizing:border-box; }
+  .rocket-market-list { grid-template-columns:1fr; }
+  .rocket-market-card .offer-numbers { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
