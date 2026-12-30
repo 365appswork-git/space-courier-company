@@ -724,3 +724,9 @@ footer { padding: 15px 4px 0; }
   .rocket-market-list { grid-template-columns:1fr; }
   .rocket-market-card .offer-numbers { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
+
+
+/* Make the cargo-card action read like a clear next step. */
+.cargo-choice-head .cargo-choice-cta { display:inline-flex; align-items:center; gap:5px; padding:7px 9px; border:1px solid #c89e6c99; border-radius:8px; background:#3a342b; color:#ffe2b5; font-size:12px; font-weight:800; }
+.cargo-choice-head .cargo-choice-cta b { font-size:15px; }
+.cargo-choice:focus-visible .cargo-choice-cta,.cargo-choice:hover .cargo-choice-cta { background:#59452f; border-color:#e6bd7f; }
