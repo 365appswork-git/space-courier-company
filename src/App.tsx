@@ -129,6 +129,8 @@ export default function App() {
   const [selectedOfferId, setSelectedOfferId] = useState<string | null>(null)
   const [selectedRocketId, setSelectedRocketId] = useState<string | null>(null)
   const [fleetLocation, setFleetLocation] = useState<'all' | LocationId>('all')
+  const [rocketGenerationFilter, setRocketGenerationFilter] = useState<number | 'all'>('all')
+  const [rocketSearch, setRocketSearch] = useState('')
   const [notice, setNotice] = useState('最初の便は成功が保証されています。')
   useEffect(() => { const timer = window.setInterval(() => setGame(g => simulate(g)), 1000); return () => window.clearInterval(timer) }, [])
   useEffect(() => { saveGame(game) }, [game])
@@ -278,8 +280,30 @@ export default function App() {
       <div className="fleet-location-filter" role="group" aria-label="表示する拠点"><button className={fleetLocation==='all'?'active':''} onClick={()=>setFleetLocation('all')}>すべて</button><button className={fleetLocation==='earth_freight_port'?'active':''} onClick={()=>setFleetLocation('earth_freight_port')}>地球側</button><button className={fleetLocation==='selene_central'?'active':''} onClick={()=>setFleetLocation('selene_central')}>月側</button></div>
       <div className="fleet-list">{game.rockets.filter(r=>fleetLocation==='all'||r.locationId===fleetLocation).map(r => <article className="fleet-row" key={r.id}><RocketVisual capacity={r.capacityCP} generation={r.modelGeneration} compact/><div className="fleet-row-main"><div className="fleet-row-heading"><strong>{r.name}</strong><span className={`fleet-status ${r.status==='idle'?'ready':'in-flight'}`}>{r.status === 'idle' ? '待機中' : '運航中'}</span></div><span className="fleet-row-location">{formatLocation(r.locationId)}</span><div className="fleet-row-stats"><span><b>{r.capacityCP}</b> CP</span><span>事故 {Math.round(r.failureProbability*100)}%</span><span>{r.travelSeconds}秒</span><span>売却 {money(rocketSalePrice(r))} CR</span></div></div><button className="fleet-sale-button" aria-label={`${r.name}を${money(rocketSalePrice(r))} CRで売却`} disabled={r.status !== 'idle'} onClick={()=>sell(r.id)}>売却</button></article>)}</div>
       <h4>ロケットを購入</h4><p className="small-muted">配送を成功させて信用を高めると上位世代が解放されます。購入条件は世代ごとに段階的に上がります。</p>
-      {game.rocketMarket.filter(model => game.companyTrust >= model.trustRequired).map((model,modelIndex) => <article className={`offer-card ${tutorialStep===5 && modelIndex===0 ? 'tutorial-purchase-target' : ''}`} key={model.id}><div className="rocket-market-heading"><RocketVisual capacity={model.capacityCP} generation={model.generation}/><div><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代 · 信用 {model.trustRequired} pt</span></div><p className="small-muted">{model.description}</p></div></div><div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div><div className="action-row"><button className={`primary-button ${tutorialStep===5 && modelIndex===0 ? 'guided-target' : ''}`} disabled={game.credits<model.price || game.companyTrust<model.trustRequired || (tutorialStep===5 && modelIndex!==0)} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired || tutorialStep===5} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div></article> )}
-      <section className="offer-card" aria-label="デバッグ機能"><div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
+      {(() => {
+        const unlockedModels = game.rocketMarket.filter(model => game.companyTrust >= model.trustRequired)
+        const generations = [...new Set(unlockedModels.map(model => model.generation))].sort((a,b)=>a-b)
+        const visibleModels = unlockedModels.filter(model =>
+          (rocketGenerationFilter === 'all' || model.generation === rocketGenerationFilter) &&
+          (model.name + ' ' + model.description).toLocaleLowerCase().includes(rocketSearch.trim().toLocaleLowerCase())
+        )
+        return <>
+          <div className="rocket-market-toolbar">
+            <div className="rocket-market-count"><strong>購入できる機体</strong><span>{visibleModels.length} / {unlockedModels.length} 機種</span></div>
+            <input aria-label="ロケット名・説明で検索" type="search" value={rocketSearch} onChange={e=>setRocketSearch(e.target.value)} placeholder="機体名・特徴で検索"/>
+          </div>
+          <div className="rocket-generation-filter" role="group" aria-label="世代で絞り込む">
+            <button className={rocketGenerationFilter==='all'?'active':''} onClick={()=>setRocketGenerationFilter('all')}>すべて <small>{unlockedModels.length}</small></button>
+            {generations.map(generation=><button key={generation} className={rocketGenerationFilter===generation?'active':''} onClick={()=>setRocketGenerationFilter(generation)}>第{generation}世代 <small>{unlockedModels.filter(model=>model.generation===generation).length}</small></button>)}
+          </div>
+          {visibleModels.length ? <div className="rocket-market-list">{visibleModels.map((model,modelIndex) => <article className={`offer-card rocket-market-card ${tutorialStep===5 && modelIndex===0 ? 'tutorial-purchase-target' : ''}`} key={model.id}>
+            <div className="rocket-market-heading"><RocketVisual capacity={model.capacityCP} generation={model.generation}/><div><div className="offer-top"><strong>{model.name}</strong><span className="pill">第{model.generation}世代</span></div><p className="small-muted">{model.description}</p></div></div>
+            <div className="offer-numbers"><div><small>価格</small><b>{money(model.price)} CR</b></div><div><small>積載</small><b>{model.capacityCP} CP</b></div><div><small>事故率</small><b>{Math.round(model.failureProbability*100)}%</b></div><div><small>片道</small><b>{model.travelSeconds}秒</b></div><div><small>基本運航費</small><b>{money(model.operatingCostBase)} CR</b></div></div>
+            <div className="action-row"><button className={`primary-button ${tutorialStep===5 && modelIndex===0 ? 'guided-target' : ''}`} disabled={game.credits<model.price || game.companyTrust<model.trustRequired || (tutorialStep===5 && modelIndex!==0)} onClick={()=>purchase('earth_freight_port',model.id)}>地球側に配置</button><button className="primary-button" disabled={game.credits<model.price || game.companyTrust<model.trustRequired || tutorialStep===5} onClick={()=>purchase('selene_central',model.id)}>月側に配置</button></div>
+          </article>)}</div> : <div className="empty-choice rocket-market-empty"><strong>条件に合うロケットがありません</strong><p>世代フィルターを変更するか、検索キーワードを消してみてください。</p><button className="secondary-button" onClick={()=>{setRocketGenerationFilter('all');setRocketSearch('')}}>絞り込みを解除</button></div>}
+        </>
+      })()}
+<div className="offer-top"><strong>デバッグ機能</strong><span className="pill">開発用</span></div><p className="small-muted">このブラウザに保存されたゲームデータを削除し、初期状態から再開します。削除後の復元はできません。</p><button className="primary-button" onClick={resetSaveForDebug}>セーブデータを削除して最初から</button></section>
     </section>}
 
     {tab === 'lunar' && <section className="content-panel"><div className="section-heading"><div><p className="eyebrow">AUTOMATIC LUNAR INCOME</p><h3>月面小口配送・自動収入</h3></div><span className="pill">自動運行中</span></div>
