@@ -198,6 +198,26 @@ export default function App() {
       <button className={tab === 'lunar' ? 'selected' : ''} onClick={() => setTab('lunar')}>月面小口配送</button>
     </nav>
     <p className="notice" role="status">{notice}</p>
+    <section className={`next-action-panel ${readyRockets.length ? 'is-ready' : activeVoyages.length ? 'is-waiting' : 'needs-rocket'}`} aria-label="次におすすめする操作">
+      <div className="next-action-copy">
+        <span className="next-action-kicker">NEXT ACTION · 次のおすすめ</span>
+        <h2>{readyRockets.length ? 'ロケットを出発させましょう' : activeVoyages.length ? '運航中のロケットを確認しましょう' : 'ロケットを用意しましょう'}</h2>
+        <p>{readyRockets.length ? `出発できるロケットが ${readyRockets.length} 機あります。契約を選んで次の輸送を始めましょう。` : activeVoyages.length ? `現在 ${activeVoyages.length} 機が航行中です。到着状況や残り時間を確認できます。` : '現在、出発できるロケットがありません。購入画面で新しい機体を用意しましょう。'}</p>
+      </div>
+      <button type="button" className="next-action-button" onClick={() => {
+        if (readyRockets.length) {
+          setMarket(readyRockets[0].locationId)
+          setContractStep('cargo')
+          setSelectedOfferId(null)
+          setSelectedRocketId(null)
+          setTab('contracts')
+        } else if (activeVoyages.length) {
+          document.querySelector('.operations-overview')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } else {
+          setTab('rockets')
+        }
+      }}>{readyRockets.length ? '契約を選ぶ →' : activeVoyages.length ? '運航状況を見る ↓' : 'ロケットを購入 →'}</button>
+    </section>
     {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
     {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep>=3 && tutorialStep!==4 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
       <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 6)} / 6</span></div>
