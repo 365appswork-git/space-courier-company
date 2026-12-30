@@ -111,12 +111,19 @@ function RoverFlight({ delivery }: { delivery: NonNullable<GameState['lunarDeliv
 }
 
 function VoyageOutcome({ voyage }: { voyage: Voyage }) {
-  return <div key={voyage.id} className={`outcome-banner ${voyage.success ? 'outcome-success' : 'outcome-failure'}`}>
-    <span className="outcome-icon" aria-hidden="true">{voyage.success ? '✦' : '✕'}</span>
-    <div><strong>{voyage.success ? '輸送ミッション成功！' : 'ロケットを失いました'}</strong>
-      <p>{voyage.success ? `${cargoNames[voyage.offer.cargo] ?? voyage.offer.cargo}を無事に届けました。` : '航行中に事故が発生し、ロケットは失われました。'}</p>
+  const rocketName = voyage.rocketName ?? `機体ID：${voyage.rocketId.slice(-6)}`
+  const cargoName = cargoNames[voyage.offer.cargo] ?? voyage.offer.cargo
+  return <section key={voyage.id} className={`outcome-banner ${voyage.success ? 'outcome-success' : 'outcome-failure'}`} role="status" aria-live="polite">
+    <span className="outcome-icon" aria-hidden="true">{voyage.success ? '✦' : '⚠'}</span>
+    <div className="outcome-copy">
+      <strong>{voyage.success ? '輸送ミッション成功！' : '緊急事故発生｜ロケットを喪失'}</strong>
+      <p>{voyage.success ? `${cargoName}を無事に届けました。` : '航行中に事故が発生しました。対象の機体を確認してください。'}</p>
+      <div className="outcome-rocket">
+        {voyage.rocketCapacityCP ? <RocketVisual capacity={voyage.rocketCapacityCP} generation={voyage.rocketGeneration ?? 1} compact/> : <span className="outcome-rocket-placeholder">🚀</span>}
+        <div><span className="outcome-meta-label">対象ロケット</span><b>{rocketName}</b><span className="outcome-route">{LOCATIONS[voyage.offer.origin]} → {LOCATIONS[voyage.offer.destination]}</span><span className="outcome-cargo">輸送物資：{cargoName}</span></div>
+      </div>
     </div>
-  </div>
+  </section>
 }
 
 export default function App() {
