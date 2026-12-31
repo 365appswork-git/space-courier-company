@@ -816,3 +816,54 @@ footer { padding: 15px 4px 0; }
 @media(max-width:560px) {
   .fleet-management > summary { min-height: 50px; padding: 10px 11px; }
 }
+
+
+/* Contract market: reduce decorative and repeated spacing without hiding decisions. */
+.contract-scene {
+  height: 124px;
+  margin: 9px 0 11px;
+}
+.contract-list-toolbar {
+  margin-top: 10px;
+  margin-bottom: 7px;
+}
+.cargo-choice {
+  padding: 11px 12px;
+  border-radius: 11px;
+}
+.cargo-choice-head {
+  margin-bottom: 8px;
+}
+.cargo-mark {
+  flex-basis: 38px;
+  width: 38px;
+  height: 38px;
+}
+.cargo-choice-metrics {
+  margin: 8px 0 5px;
+}
+.cargo-choice-metrics > div {
+  padding: 7px 9px;
+}
+@media (max-width: 560px) {
+  .contract-scene {
+    height: 98px;
+    margin: 7px 0 9px;
+  }
+  .contract-scene-caption {
+    bottom: 6px;
+    font-size: 8px;
+  }
+  .contract-scene-caption b {
+    font-size: 9px;
+  }
+  .cargo-choice {
+    padding: 10px;
+  }
+  .cargo-title strong {
+    font-size: 14px;
+  }
+  .cargo-choice-cta {
+    font-size: 10px;
+  }
+}
