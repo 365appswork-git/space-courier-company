@@ -867,3 +867,16 @@ footer { padding: 15px 4px 0; }
     font-size: 10px;
   }
 }
+
+
+/* Empty rocket state: provide direct recovery actions without losing the chosen cargo. */
+.rocket-unavailable { padding: 15px; }
+.rocket-unavailable > strong { display: block; color: #f3dfc1; font-size: 15px; }
+.rocket-unavailable > p { margin: 7px 0 12px; color: #c2ced9; font-size: 13px; line-height: 1.6; }
+.rocket-unavailable-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.rocket-unavailable-actions button { flex: 1 1 170px; min-height: 44px; margin: 0; }
+@media(max-width:560px) {
+  .rocket-unavailable { padding: 12px; }
+  .rocket-unavailable-actions { flex-direction: column; }
+  .rocket-unavailable-actions button { width: 100%; flex-basis: auto; }
+}
