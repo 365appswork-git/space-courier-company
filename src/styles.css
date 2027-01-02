@@ -880,3 +880,14 @@ footer { padding: 15px 4px 0; }
   .rocket-unavailable-actions { flex-direction: column; }
   .rocket-unavailable-actions button { width: 100%; flex-basis: auto; }
 }
+
+
+/* Make per-rocket net estimates easy to compare at a glance. */
+.rocket-choice-values .rocket-estimated-profit { color:#f4d6a5; font-size:15px; }
+.rocket-best-profit { display:inline-flex; align-items:center; margin-top:8px; padding:5px 9px; border:1px solid #d5ad7488; border-radius:999px; color:#f4d6a5; background:#3a3025aa; font-size:11px; font-weight:700; }
+@media(max-width:560px) {
+  .rocket-select-card { padding:11px; }
+  .rocket-select-card .rocket-choice-values { gap:8px 10px; }
+  .rocket-choice-values .rocket-estimated-profit { font-size:14px; }
+  .rocket-best-profit { margin-top:7px; font-size:10px; }
+}
