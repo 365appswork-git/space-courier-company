@@ -87,8 +87,8 @@ function RocketFlight({ voyage, highlight = false }: { voyage: Voyage; highlight
         <path d="M22 39 L8 51 L26 49 M46 39 L60 51 L42 49" fill="#8797a4" stroke="#d8e0e5" strokeWidth="2"/>
       </g>
     </svg>
-    <div className="flight-progress"><span style={{ width: progress * 100 + '%' }}/></div>
-    <div className="flight-caption"><span>{LOCATIONS[voyage.offer.origin]}</span><b>到着まで {seconds} 秒</b><span>{LOCATIONS[voyage.offer.destination]}</span></div>
+    <div className="flight-progress" role="progressbar" aria-label="輸送ミッションの進捗" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: progress * 100 + '%' }}/></div>
+    <div className="flight-caption"><span>{LOCATIONS[voyage.offer.origin]}</span><b>到着まで {seconds} 秒 · 進捗 {Math.round(progress * 100)}%</b><span>{LOCATIONS[voyage.offer.destination]}</span></div>
   </div>
 }
 
