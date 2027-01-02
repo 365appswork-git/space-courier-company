@@ -227,15 +227,15 @@ export default function App() {
       }}>{readyRockets.length ? '契約を選ぶ →' : activeVoyages.length ? '運航状況を見る ↓' : 'ロケットを購入 →'}</button>
     </section>
     {tutorialStep >= 0 && <div className="tutorial-click-blocker" aria-hidden="true"/>}
-    {tutorialStep >= 0 && <aside className={`tutorial-guide ${tutorialStep>=3 && tutorialStep!==4 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
+    {tutorialStep >= 0 && <aside className={`tutorial-guide tutorial-step-${tutorialStep} ${tutorialStep>=3 && tutorialStep!==4 ? 'tutorial-guide-launch' : ''}`} aria-live="polite">
       <div className="tutorial-guide-top"><span>FIRST FLIGHT GUIDE</span><span>{Math.min(tutorialStep + 1, 6)} / 6</span></div>
-      <div className="tutorial-guide-progress"><i style={{width: String(Math.min(tutorialStep + 1, 6) * (100/6)) + '%'}}/></div>
+      <div className="tutorial-guide-progress" role="progressbar" aria-label="チュートリアルの進行" aria-valuemin={1} aria-valuemax={6} aria-valuenow={Math.min(tutorialStep + 1, 6)}><i style={{width: String(Math.min(tutorialStep + 1, 6) * (100/6)) + '%'}}/></div>
       {tutorialStep === 0 && <><h3>宇宙運送会社へようこそ！</h3><p>あなたは地球と月を結ぶ、新しい運送会社の社長です。まずは最初の輸送ミッションに挑戦しましょう。</p><button onClick={()=>setTutorialStep(1)}>案内を始める →</button></>}
-      {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。需要が高いものを選びましょう。最初は「生活物資」を選ぶのがおすすめです。カードを押して次へ進みましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量が大きいほど契約額も増えますが、事故率や運航費も確認しましょう。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 1 && <><h3>1. 運ぶ物資を選ぼう</h3><p>物資カードには市場需要と単価が表示されています。まずはおすすめの「生活物資」を選びましょう。練習中は迷わないよう、このカードだけ選べる状態にしています。光っているカードを押してください。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 2 && <><h3>2. ロケットを選ぼう</h3><p>待機中のロケットから1機を選びます。積載量だけでなく、事故率や運航費も確認しましょう。今回は操作を覚えやすいよう、最初の1機を選択対象にしています。光っている機体を押してください。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 3 && <><h3>3. 月基地へ航行中</h3><p>ロケットは宇宙を航行し、到着すると荷物を月基地へ届けます。下の「現在の運航状況」で航行中の様子や残り時間を確認できます。到着を待たずに、次へ進んでも大丈夫です。</p><button onClick={()=>setTutorialStep(4)}>次へ →</button><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 4 && <><h3>4. ロケット購入タブへ進もう</h3><p>月基地に到着すると契約額の残り2/3が会社資金に加算されます。出発時の前金1/3と合わせ、契約額から運航費を引いた分が利益です。次は画面上部の「ロケット購入」タブを押して、新しい機体を見てみましょう。</p><p className="tutorial-hint">光っている「ロケット購入」を押してください。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
-      {tutorialStep === 5 && <><h3>5. ロケットを購入しよう</h3><p>ロケット購入欄には性能や価格の異なる機体が並びます。価格と積載量を確認し、「地球側に配置」を押して新しいロケットを購入しましょう。機体が増えると、複数の輸送を同時に進められます。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
+      {tutorialStep === 5 && <><h3>5. ロケットを購入しよう</h3><p>ロケット購入欄には性能や価格の異なる機体が並びます。まずは表示されている機体の価格と積載量を確認し、「地球側に配置」を押しましょう。練習中は購入先を間違えないよう、地球側のボタンだけ選べます。機体が増えると、複数の輸送を同時に進められます。</p><button className="tutorial-skip" onClick={finishTutorial}>チュートリアルを終了</button></>}
       {tutorialStep === 6 && <><h3>チュートリアル完了！</h3><p>地球側にロケットが配置されましたので、先ほど行ったと同様に契約市場で物資を選択しロケットを飛ばしましょう。これでチュートリアルは終了です。</p><button onClick={finishTutorial}>チュートリアルを終了</button></>}      {tutorialStep !== 0 && <button className="tutorial-close" aria-label="チュートリアルを終了" onClick={finishTutorial}>×</button>}
     </aside>}
 
