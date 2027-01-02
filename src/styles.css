@@ -911,3 +911,56 @@ footer { padding: 15px 4px 0; }
     filter: none !important;
   }
 }
+
+
+/* Tutorial guidance should stay readable without hiding the game context. */
+.tutorial-guide {
+  max-height: min(34dvh, 290px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.tutorial-guide-progress {
+  min-height: 5px;
+}
+.tutorial-guide p {
+  text-wrap: pretty;
+}
+.tutorial-guide .tutorial-hint {
+  margin-top: -4px;
+  padding: 8px 10px;
+  border-left: 3px solid #f0c47f;
+  border-radius: 0 7px 7px 0;
+  background: rgba(240, 196, 127, 0.12);
+  color: #ffe4b8;
+  font-weight: 700;
+}
+.tutorial-guide button:focus-visible,
+.guided-target:focus-visible {
+  outline: 3px solid #fff4d9 !important;
+  outline-offset: 4px;
+}
+.cargo-choice.guided-target,
+.rocket-select-card.guided-target,
+.tutorial-purchase-target .guided-target {
+  scroll-margin-block: 110px;
+}
+@media (max-width: 560px) {
+  .tutorial-guide {
+    max-height: min(30dvh, 250px);
+    padding: 13px 15px;
+  }
+  .tutorial-guide p {
+    margin-bottom: 9px;
+    line-height: 1.55;
+  }
+  .tutorial-guide-top {
+    font-size: 10px;
+  }
+}
+@media (max-height: 620px) {
+  .tutorial-guide,
+  .tutorial-guide-launch {
+    max-height: 24dvh;
+  }
+}
