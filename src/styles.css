@@ -891,3 +891,23 @@ footer { padding: 15px 4px 0; }
   .rocket-choice-values .rocket-estimated-profit { font-size:14px; }
   .rocket-best-profit { margin-top:7px; font-size:10px; }
 }
+
+
+/* Tutorial focus: preserve the full game context while guiding the next action. */
+.tutorial-click-blocker {
+  background: rgba(5, 11, 20, 0.14);
+  backdrop-filter: none;
+}
+.guided-target {
+  outline: 2px solid #ffe7b8 !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(255, 226, 166, 0.92),
+    0 0 18px 7px rgba(255, 198, 109, 0.72),
+    0 0 34px 12px rgba(240, 169, 77, 0.42) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .guided-target {
+    animation: none !important;
+    filter: none !important;
+  }
+}
