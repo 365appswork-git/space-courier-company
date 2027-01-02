@@ -105,8 +105,8 @@ function RoverFlight({ delivery }: { delivery: NonNullable<GameState['lunarDeliv
       <circle cx="25" cy="44" r="3" fill="#d9c69f"/><circle cx="72" cy="44" r="3" fill="#d9c69f"/>
       <path d="M12 18 L4 13 M77 20 L86 15" stroke="#e8c88e" strokeWidth="2"/>
     </svg>
-    <div className="rover-progress"><span style={{width:progress*100+'%'}}/></div>
-    <div className="flight-caption"><span>{delivery.offer.origin}</span><b>到着まで {seconds} 秒</b><span>{delivery.offer.destination}</span></div>
+    <div className="rover-progress" role="progressbar" aria-label="月面配送の進捗" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress*100)}><span style={{width:progress*100+'%'}}/></div>
+    <div className="flight-caption"><span>{delivery.offer.origin}</span><b>到着まで {seconds} 秒 · 進捗 {Math.round(progress*100)}%</b><span>{delivery.offer.destination}</span></div>
   </div>
 }
 
